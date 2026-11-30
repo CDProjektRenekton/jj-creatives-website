@@ -40,7 +40,7 @@ Every scene has a still version for `prefers-reduced-motion`, and every page is 
 
 ### Intro film and page backdrops
 
-- **Intro film (Home):** a 3D designer's studio at night (public/assets/js/gl/office.js), modelled after the Intro.png reference. The lamp flickers on, the camera crosses the room, arcs behind the designer and pushes into the monitor where the JC is open on the artboard; the logo flares and its sparks assemble the 3D mark, which pulls back into the gate. It plays once per browser session, can be skipped (button, Esc, scroll), and never plays under reduced motion.
+- **The studio (Home, first scene):** a 3D designer's studio at night (public/assets/js/gl/office.js), modelled after the Intro.png reference. The lamp switches the room on as the page loads; from then on the scroll is the camera: across the room, behind the designer, into the monitor where the JC is open on the artboard. The logo flares, its sparks assemble the 3D mark, which settles into the gold gate under the headline. Scroll back up and it all plays in reverse, on every visit. "Skip the studio" jumps to the headline; under reduced motion the studio is a still.
 - **Page backdrops:** every inner page opens on its own 3D still (public/assets/img/pages/): gallery frames, a magnifier over the monogram's drawing, a film strip, coin stacks, quote marks, an open notebook, drafting tools, the studio, and a black envelope with a gold JC seal. They rack into focus on arrival and push in as you scroll.
 - **Between pages:** a black curtain with a gold leading edge closes and lifts on the next page.
 

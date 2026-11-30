@@ -1,6 +1,10 @@
-// Home: the gold monogram assembles out of particles in the gate; the scroll brings it to the centre of the
-// frame, then the camera flies through the C's opening into the services reel.
-// With WebGL the mark is live 3D (gl/hero.js); without it, the SVG mark performs the same move.
+// Home, scene by scene, all scrubbed by the scroll (scroll back and every shot plays in reverse):
+//   studio — a designer's studio at night (gl/office.js): the lamp switches the room on as the page loads;
+//            scrolling moves the camera across the room, behind the designer, into the monitor where the JC is open.
+//   hero   — the logo on screen flares; through the flare its sparks assemble the 3D gold mark at centre, which
+//            settles into the gold gate under the headline; scrolling on brings it back to centre and the camera
+//            flies through the C's opening into the services reel.
+// Without WebGL the studio is a still and the SVG mark performs the hero's moves.
 import { boot, start, gateIntro, slit, readFill, reduced, finePointer, gsap } from '/assets/js/site.js';
 import { createHero3D } from '/assets/js/gl/hero.js';
 import { createOffice, FILM } from '/assets/js/gl/office.js';
@@ -8,89 +12,81 @@ import { createOffice, FILM } from '/assets/js/gl/office.js';
 const ctx = boot();
 if (ctx) {
   const { reel } = ctx;
+  const studio = document.querySelector('[data-scene="studio"]');
+  const studioFrame = studio.querySelector('.frame');
   const hero = document.querySelector('[data-scene="hero"]');
   const heroFrame = hero.querySelector('.frame');
   const mark = hero.querySelector('[data-hero-mark]');
   const canvas = hero.querySelector('.hero-gl');
   const titleFx = slit(hero.querySelector('[data-slit]'));
+  const brandFx = slit(studio.querySelector('[data-slit]'));
 
   let gl = null;
   try { gl = createHero3D({ canvas, anchor: mark, reduced, finePointer }); } catch (err) { console.warn('[hero] 3D unavailable:', err.message); }
   if (gl) hero.classList.add('gl-on'); else canvas.remove();
 
-  const pose = { a: 0, p: 0, pull: 0 }; // 3D: assembly, scroll, and the pull back from the film's close-up
-  const fb = { s: 1, k: 0 };            // SVG fallback: scale, and how far the C's opening has been pulled to centre
-
-  /* The intro film: once per browser session, on the first visit to Home, never under reduced motion or a #link.
-     The designer's studio plays, the camera pushes into the monitor, the logo flares; the overlay lifts on the
-     gold sparks that assemble the 3D mark at centre, which then pulls back up into the gate. */
-  const root = document.documentElement;
-  const filmEl = document.querySelector('[data-film]');
-  let seen = true; try { seen = !!sessionStorage.getItem('jj-film'); } catch {}
   let office = null;
-  if (gl && filmEl && !reduced && !seen && !location.hash) {
-    filmEl.hidden = false; root.classList.add('film-on');
-    try { office = await createOffice({ canvas: filmEl.querySelector('canvas'), small: innerWidth < 860 }); } catch (err) { console.warn('[film] skipped:', err.message); }
-    if (office) { try { sessionStorage.setItem('jj-film', '1'); } catch {} ctx.lenis?.stop(); }
-  }
-  if (!office) { filmEl?.remove(); root.classList.remove('film-on'); }
-  const film = { t: 0 };
-  const H = office ? FILM.length - 0.35 : 0; // where the hero's own opening begins
-  let filmDone = !office;
-  const endFilm = () => {
-    if (filmDone) return; filmDone = true;
-    office.dispose(); filmEl.remove(); root.classList.remove('film-on'); ctx.lenis?.start();
-    removeEventListener('keydown', onKey); removeEventListener('wheel', onSkip); removeEventListener('touchmove', onSkip);
-  };
-  const skip = () => { const tl = reel.introTimeline; if (!filmDone && tl && tl.time() < FILM.flash) tl.time(FILM.flash); };
-  const onSkip = () => skip();
-  const onKey = (e) => { if (['Escape', 'Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); skip(); } };
-  if (office) {
-    filmEl.querySelector('[data-film-skip]').addEventListener('click', skip);
-    addEventListener('keydown', onKey); addEventListener('wheel', onSkip, { passive: true }); addEventListener('touchmove', onSkip, { passive: true });
-  }
+  if (gl) { try { office = await createOffice({ canvas: studio.querySelector('.studio-gl'), small: innerWidth < 860 }); } catch (err) { console.warn('[studio] 3D unavailable:', err.message); } }
+  if (office) studio.classList.add('gl-on'); else studio.querySelector('.studio-gl').remove();
 
+  const shot = { t: 0, lights: reduced ? 1 : 0 }; // the studio: film time (scroll) and the room's lights (load)
+  const pose = { a: 0, p: 0, pull: 1 };            // the hero: assembly, scroll, pull back from centre to the gate
+  const fb = { s: 1, k: 0 };                       // SVG fallback: scale, and how far the C's opening is pulled to centre
+  if (!reduced) [...titleFx, ...brandFx].forEach((f) => { f.p = 0; });
+
+  // On load: the lamp flickers the studio on, the title card rolls in through the slits.
   reel.intro((tl) => {
-    if (office) {
-      tl.fromTo(film, { t: 0 }, { t: FILM.length, duration: FILM.length, ease: 'none' }, 0)
-        .fromTo(filmEl, { '--prog': 0 }, { '--prog': 1, duration: FILM.length, ease: 'none' }, 0)
-        .fromTo(filmEl.querySelector('.film-credit'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.9, ease: 'arrive' }, 1.7)
-        .to(filmEl.querySelector('.film-credit'), { opacity: 0, duration: 0.6, ease: 'leave' }, 4.1)
-        .fromTo(filmEl, { '--bars': innerWidth < innerHeight ? 0.055 : 0.11 }, { '--bars': 0, duration: 0.8, ease: 'intoCut' }, FILM.flash - 0.2)
-        .to(filmEl, { opacity: 0, duration: 0.75, ease: 'power1.inOut', onComplete: endFilm }, FILM.length - 0.05)
-        .fromTo(pose, { pull: 1 }, { pull: 0, duration: 1.5, ease: 'inShot' }, H + 1.25);
-    }
-    gateIntro(tl, hero.querySelector('.gate'), H + (office ? 1.3 : 0.05));
-    if (gl) tl.fromTo(pose, { a: 0 }, { a: 1, duration: 1.35, ease: 'none' }, H);
-    else {
-      const j = mark.querySelector('.mono-j'), c = mark.querySelector('.mono-c');
-      tl.fromTo(j, { y: -520, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'outOfCut' }, 0)
-        .fromTo(c, { rotation: -200, scale: 0.5, opacity: 0, svgOrigin: '660.5 623.5' }, { rotation: 0, scale: 1, opacity: 1, duration: 0.95, ease: 'arrive', svgOrigin: '660.5 623.5' }, 0.12);
-    }
-    const T = office ? H + 1.6 : 0;
-    titleFx.forEach((f, i) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 0.95, ease: 'outOfCut' }, T + 0.3 + i * 0.12));
-    tl.fromTo(hero.querySelectorAll('.hero-side, .hero-meta'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'arrive' }, T + 0.6);
+    tl.fromTo(shot, { lights: 0 }, { lights: 1, duration: 1.3, ease: 'none' }, 0.2);
+    brandFx.forEach((f) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 1, ease: 'outOfCut' }, 0.7));
+    tl.fromTo(studio.querySelectorAll('.studio-line, .studio-cue'), { opacity: 0 }, { opacity: 1, duration: 0.8, stagger: 0.12, ease: 'arrive' }, 1.1);
   });
 
-  // Scroll: copy and gate clear; the mark comes to the centre of the frame; then the dive through the C.
-  reel.scene('hero', ({ main, exit, q }) => {
-    main.fromTo(q('.hero-copy'), { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: 18, duration: 0.3, ease: 'power1.in' }, 0)
-      .fromTo(q('.hero-meta'), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0)
-      .fromTo(q('.gate'), { scale: 1, opacity: 1 }, { scale: 1.3, opacity: 0, duration: 0.45, ease: 'power1.in' }, 0.05);
+  // The studio: the camera's whole path is the scroll. The title card clears on the first move; in the cut to
+  // the hero the logo on the monitor flares and the letterbox opens.
+  reel.scene('studio', ({ main, exit, q }) => {
+    main.fromTo(shot, { t: 0 }, { t: FILM.flash }, 0)
+      .fromTo(q('.studio-card'), { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: 30, duration: 0.08, ease: 'power1.in' }, 0.01);
+    exit.fromTo(shot, { t: FILM.flash }, { t: FILM.length }, 0)
+      .fromTo(studioFrame, { '--bars': innerWidth < 860 ? 0.06 : 0.1 }, { '--bars': 0, duration: 0.6 }, 0);
+  });
+
+  // The hero: arrives through the flare as sparks; the mark settles into the gate; title and copy land;
+  // a hold to read; then the copy clears and the camera returns to the mark and dives through the C.
+  reel.scene('hero', ({ enter, main, exit, frame, q }) => {
+    enter.fromTo(frame, { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0);
+    if (gl) enter.fromTo(pose, { a: 0 }, { a: 1, duration: 0.85 }, 0.15);
+    const lines = q('.gate .g-tl, .gate .g-tr, .gate .g-b'), posts = q('.gate .g-r, .gate .g-l');
+    main.fromTo(lines, { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: 'power2.out' }, 0.04)
+      .fromTo(posts, { scaleY: 0 }, { scaleY: 1, duration: 0.26, ease: 'power2.out' }, 0.06)
+      .fromTo(q('.gate .g-streak'), { scaleX: 0 }, { scaleX: 1, duration: 0.14 }, 0.22);
+    titleFx.forEach((f, i) => main.fromTo(f, { p: 0 }, { p: 1, duration: 0.2 }, 0.1 + i * 0.05));
+    main.fromTo(q('.hero-side'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.24)
+      .fromTo(q('.hero-meta'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.26)
+      // hold 0.36 → 0.56, then clear for the dive
+      .fromTo(q('.hero-copy'), { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: 18, duration: 0.14, ease: 'power1.in', immediateRender: false }, 0.56)
+      .fromTo(q('.hero-meta'), { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, 0.56)
+      .fromTo(q('.gate'), { scale: 1, opacity: 1 }, { scale: 1.3, opacity: 0, duration: 0.22, ease: 'power1.in' }, 0.58);
     if (gl) {
-      main.fromTo(pose, { p: 0 }, { p: 1 }, 0);
+      main.fromTo(pose, { pull: 1 }, { pull: 0, duration: 0.28, ease: 'power1.inOut' }, 0)
+        .fromTo(pose, { p: 0 }, { p: 1, duration: 0.44 }, 0.56);
       exit.fromTo(pose, { p: 1 }, { p: 2 }, 0);
     } else {
-      main.fromTo(fb, { s: 1, k: 0 }, { s: 3.2, k: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
-        .fromTo(fb, { s: 3.2, k: 0 }, { s: 20, k: 1, duration: 0.5, ease: 'power3.in' }, 0.5);
+      main.fromTo(fb, { s: 1, k: 0 }, { s: 3.2, k: 0, duration: 0.22, ease: 'power2.inOut' }, 0.56)
+        .fromTo(fb, { s: 3.2, k: 0 }, { s: 20, k: 1, duration: 0.22, ease: 'power3.in' }, 0.78);
       exit.fromTo(fb, { s: 20, k: 1 }, { s: 140, k: 1, duration: 0.7, ease: 'power2.in' }, 0);
     }
   });
 
+  if (office) {
+    reel.onFrame((f) => {
+      const live = reel.onScreen('studio');
+      office.enabled = live;
+      if (live) office.frame(shot.t, { lights: shot.lights, clock: f.reduced ? 0 : f.time, dt: f.dt });
+    });
+  }
   if (gl) {
     reel.onFrame((f) => {
-      if (!filmDone) office.frame(film.t, f.dt);
-      const live = reel.phase('hero') !== 'after' && (filmDone || film.t > FILM.flash);
+      const live = reel.onScreen('hero');
       gl.enabled = live;
       if (live) gl.frame(f.time, pose.a, pose.p, f.dt, pose.pull);
     });

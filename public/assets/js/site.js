@@ -43,7 +43,7 @@ export function jumpTo(ctx, id, immediate = false) {
   let y;
   const scenes = ctx?.reel?.scenes || [];
   const s = scenes.find((x) => x.name === el.dataset.scene);
-  if (s && !s.flow && !ctx.reel.reduced) y = ctx.reel.mToScroll(2 * s.index + 1 + 0.02);
+  if (s && !s.flow && !ctx.reel.reduced) y = ctx.reel.mToScroll(2 * s.index + 1 + parseFloat(el.dataset.jump || '0.02'));
   else y = el.getBoundingClientRect().top + scrollY - (el.matches('[data-flow]') ? 0 : 0);
   if (ctx?.lenis) ctx.lenis.scrollTo(y, { immediate, duration: 1.4 });
   else scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' });

@@ -7,7 +7,7 @@ import { dust } from '/assets/kit/props.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { J, C, monogramGeometry, gold } from './monogram3d.js';
 
-export const FILM = { length: 8.2, lights: 1.4, flash: 7.25 };
+export const FILM = { length: 8.2, flash: 7.25 }; // film seconds: the scroll maps onto this timeline
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -106,7 +106,6 @@ export async function createOffice({ canvas, small = false }) {
   const stage = createStage({ canvas, background: '#070605', fov: 32, bloom: true, shadows: true, msaa: small ? 0 : 4, dprMax: small ? 1.4 : 1.6, pointer: false });
   if (!stage.ok) return null;
   const { scene, rig, look, renderer } = stage;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.studio({ ambient: '#0a0806', intensity: 0.55, lights: [
     { pos: [-4, 5, 4], size: [5, 4], intensity: 6, color: '#ffe3b5' },
     { pos: [4, 3, -4], size: [2, 8], intensity: 9, color: '#ffd596' },
@@ -256,17 +255,21 @@ export async function createOffice({ canvas, small = false }) {
   const aims = new THREE.CatmullRomCurve3([V(-0.1, 1.25, -1.4), V(-0.2, 1.18, -1.1), V(-0.4, 1.2, -1.1), V(-0.47, 1.19, -0.55), V(-0.44, 1.19, -0.55), V(-0.44, 1.19, -0.5)], false, 'centripetal');
   const ease = (x) => x * x * (3 - 2 * x);
 
-  function frame(t, dt = 1 / 60) {
-    // lights: dark, a flicker, then on
-    const on = seg(t, 0.15, FILM.lights);
-    const flick = t < 0.55 ? (t > 0.32 && t < 0.4 ? 0 : 1) : 1;
+  /**
+   * t: the camera's place in the film (0 → FILM.length), driven by scroll.
+   * lights: 0 → 1 as the room switches on (a time-based beat on page load), with one flicker on the way up.
+   * clock: real seconds, for the ambient life (breathing, the mouse, dust) that continues while the camera holds.
+   */
+  function frame(t, { lights: power = 1, clock = t, dt = 1 / 60 } = {}) {
+    const on = power;
+    const flick = power > 0.18 && power < 0.3 ? 0.08 : 1;
     const k = on * flick;
     for (const [l, full] of lights) l.intensity = full * k;
     inner.material.emissiveIntensity = 2.2 * k;
     scene.environmentIntensity = 0.12 + 0.55 * k;
     strips.forEach((m) => { m.emissiveIntensity = 5 * k; });
     scene.fog.density = 0.06 * (1 - 0.75 * seg(t, 5, 7));
-    screenM.emissiveIntensity = 0.25 + 0.9 * seg(t, 0.6, 1.8) + 5.5 * seg(t, FILM.flash, FILM.length) ** 2;
+    screenM.emissiveIntensity = 0.25 + 0.9 * on + 5.5 * seg(t, FILM.flash, FILM.length) ** 2;
     look.exposure = 0.6 + 0.4 * on + 0.9 * seg(t, FILM.flash + 0.3, FILM.length) ** 2;
     look.bloom = 0.28 + 1.6 * seg(t, FILM.flash, FILM.length) ** 2;
     // camera: across the room, around the desk, over the shoulder, into the screen
@@ -274,18 +277,18 @@ export async function createOffice({ canvas, small = false }) {
     rigAt(path.getPointAt(u), aims.getPointAt(u), 32 - 6 * seg(t, 5.2, FILM.length));
     rig.breathe = 0.006;
     // the designer breathes, thinks, works the mouse; the cursor answers on screen
-    const br = Math.sin(t * 1.4) * 0.01;
-    torso.scale.y = 1 + br; hood.position.copy(head).add(V(0, br * 0.4, 0)); hood.rotation.set(0.42, -0.32 + Math.sin(t * 0.3) * 0.03, 0.06);
+    const br = Math.sin(clock * 1.4) * 0.01;
+    torso.scale.y = 1 + br; hood.position.copy(head).add(V(0, br * 0.4, 0)); hood.rotation.set(0.42, -0.32 + Math.sin(clock * 0.3) * 0.03, 0.06);
     hollow.position.copy(hood.position).add(V(-0.03, -0.03, 0.13)); hollow.rotation.copy(hood.rotation);
-    const mx = 0.3 + Math.sin(t * 0.9) * 0.03, mz = -0.98 + Math.cos(t * 0.7) * 0.02;
+    const mx = 0.3 + Math.sin(clock * 0.9) * 0.03, mz = -0.98 + Math.cos(clock * 0.7) * 0.02;
     mouse.position.set(mx, top + 0.0125, mz); lh.position.set(mx, top + 0.04, mz - 0.01);
     orient(lFore, lEl, lh.position.clone().add(V(0, 0.01, -0.05)));
     cursor.position.set(-0.5 + 0.18 - (mx - 0.3) * 4, top + 0.42 + (mz + 0.98) * 3 + 0.05, -0.574);
-    motes.tick(t); roomDust.tick(t);
-    stage.render(t, { force: true });
+    motes.tick(clock); roomDust.tick(clock);
+    stage.render(clock, { force: true });
   }
   renderer.compile(scene, stage.camera);
-  frame(0); frame(FILM.length * 0.6);
-  frame(0);
-  return { frame, stage, dispose: () => stage.dispose() };
+  frame(FILM.length * 0.6, { lights: 1 }); frame(FILM.length * 0.95, { lights: 1 });
+  frame(0, { lights: 0 });
+  return { frame, stage, set enabled(v) { stage.enabled = v; }, dispose: () => stage.dispose() };
 }

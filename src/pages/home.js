@@ -13,14 +13,19 @@ export function home() {
   const [lead, ...rest] = featured;
 
   const body = `
-<div class="film" data-film hidden role="region" aria-label="Intro film: a designer's studio at night">
-  <canvas class="film-gl" aria-hidden="true"></canvas>
-  <div class="film-bars" aria-hidden="true"></div>
-  <p class="film-credit" aria-hidden="true"><b>JJ Creatives</b><span>A design studio in the Philippines</span></p>
-  <div class="film-progress" aria-hidden="true"><i></i></div>
-  <button class="film-skip" type="button" data-film-skip>Skip intro</button>
-</div>
-<section class="hero" data-scene="hero" data-still="0.001" style="--length: 230">
+<section class="studio" data-scene="studio" data-still="0.2" aria-label="Inside the studio">
+  <div class="frame">
+    <div class="studio-poster" aria-hidden="true"><img src="/assets/img/pages/about.webp" alt="" width="1920" height="1080" fetchpriority="high"></div>
+    <canvas class="studio-gl" aria-hidden="true"></canvas>
+    <div class="studio-bars" aria-hidden="true"></div>
+    <div class="studio-card">
+      <p class="studio-brand" data-slit><span class="line"><span>JJ Creatives</span></span></p>
+      <p class="studio-line">A design studio in the Philippines: logos, motion, film, photo and 3D.</p>
+      <p class="studio-cue"><span class="cue-line" aria-hidden="true"></span><span>Scroll to step inside</span><a href="#hero">Skip the studio</a></p>
+    </div>
+  </div>
+</section>
+<section class="hero" id="hero" data-scene="hero" data-cut data-still="0.42" data-jump="0.4" style="--cut: 60; --length: 340">
   <div class="frame">
     <canvas class="hero-gl" aria-hidden="true"></canvas>
     ${gate('hero-gate')}
