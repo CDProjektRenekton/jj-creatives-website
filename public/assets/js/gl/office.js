@@ -1,6 +1,6 @@
-// The studio: a mysterious designer's black-and-gold room at night, built to the reference brief.
+// The studio: a black-and-gold designer's room at night, built to the reference brief, the chair left empty.
 // The opening shot matches the reference composition (16:9, eye level, the monitor in the left foreground,
-// the hooded designer centred, the tablet on the right, the gold skull and the books at the front left).
+// the empty executive chair centred, the tablet on the right, the gold skull and the books at the front left).
 // Scroll then drives the camera past the skull, round the monitor's edge and into the screen where the JC is open;
 // frame(t, { lights, clock }) draws the shot for film time t, so the film is a pure function of the scroll.
 import { createStage, THREE, seeded } from '/assets/kit/stage.js';
@@ -11,7 +11,6 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { J, C, monogramGeometry } from './monogram3d.js';
-import { createDesigner, loft } from './human.js';
 import { createSkull } from './skull.js';
 
 export const FILM = { length: 8.2, flash: 7.25 }; // film seconds: the scroll maps onto this timeline
@@ -190,6 +189,32 @@ function book(w, h, d, title, cover = '#111111') {
   return g;
 }
 
+/** A surface swept along a curve: radius(t, angle) → [rx, ry] in the curve's frame. Caps close both ends. */
+function loft(curve, radius, { segments = 64, radial = 32, up = V(0, 1, 0), caps = true } = {}) {
+  const pos = [], idx = [];
+  const T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), prevN = up.clone();
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments, P = curve.getPointAt(t);
+    curve.getTangentAt(t, T);
+    B.crossVectors(T, prevN).normalize(); if (B.lengthSq() < 1e-6) B.set(1, 0, 0);
+    N.crossVectors(B, T).normalize(); prevN.copy(N); // a frame carried along the curve, so the section never flips
+    for (let j = 0; j <= radial; j++) {
+      const a = (j / radial) * Math.PI * 2, [rx, ry] = radius(t, a);
+      pos.push(P.x + B.x * Math.cos(a) * rx + N.x * Math.sin(a) * ry, P.y + B.y * Math.cos(a) * rx + N.y * Math.sin(a) * ry, P.z + B.z * Math.cos(a) * rx + N.z * Math.sin(a) * ry);
+    }
+  }
+  const row = radial + 1;
+  for (let i = 0; i < segments; i++) for (let j = 0; j < radial; j++) { const a = i * row + j; idx.push(a, a + row, a + 1, a + 1, a + row, a + row + 1); }
+  if (caps) for (const [i, flip] of [[0, true], [segments, false]]) {
+    const c = pos.length / 3, P = curve.getPointAt(i / segments); pos.push(P.x, P.y, P.z);
+    for (let j = 0; j < radial; j++) { const a = i * row + j; flip ? idx.push(c, a + 1, a) : idx.push(c, a, a + 1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 /* ---------------- static batching ---------------- */
 // The room is hundreds of small meshes and is drawn up to four times a frame (view, reflection, occlusion, depth).
 // Everything that never moves is merged, per look-alike material, into one mesh each. Meshes under `keep`, and any
@@ -262,7 +287,6 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const rich = !small; // the desktop build adds area lights, ambient occlusion, depth of field and desk reflections
   const stage = createStage({ canvas, background: '#050404', fov: 36, bloom: true, dof: rich, shadows: true, msaa: small ? 2 : 4, dprMax: hd ? 1 : small ? 1.6 : 1.5, pointer: false });
   if (!stage.ok) return null;
-  const designerP = createDesigner({ quality: hd ? 0.8 : small ? 1.6 : 1 }); // meshed in workers while the room is built
   const { scene, rig, look, renderer, composer, camera } = stage;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // the lights never move: shadows are redrawn now and then, for the breathing and the mouse
@@ -350,7 +374,6 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   if (rich) {
     reflector = new Reflector(new THREE.PlaneGeometry(2.96, deskD - 0.04), { shader: DeskReflect, textureWidth: hd ? 2048 : 768, textureHeight: hd ? 1152 : 432, clipBias: 0.0005, multisample: 0 });
     Object.assign(reflector.material, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-    { const grc = reflector.getReflectionCamera.bind(reflector); reflector.getReflectionCamera = (c) => { const rc = grc(c); rc.layers.mask = 1; return rc; }; }
     reflector.rotation.x = -Math.PI / 2; reflector.position.set(0, top + 0.0006, deskZ); reflector.renderOrder = 1; scene.add(reflector);
   }
 
@@ -363,7 +386,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const skull = await createSkull(new THREE.MeshPhysicalMaterial({ color: '#f3c87e', metalness: 1, roughness: 0.22, envMapIntensity: 1.5 }), { resolution: hd ? 144 : small ? 84 : 112, size: 0.13 });
   skull.position.set(-0.66, top + 0.1 - skull.userData.base, -0.86); skull.rotation.y = 0.7; scene.add(skull);
 
-  /* ---------- the monitor: a large black widescreen, turned toward the designer, on a slab stand ---------- */
+  /* ---------- the monitor: a large black widescreen, turned toward the chair, on a slab stand ---------- */
   const mon = new THREE.Group(), alu = M.satin('#151417'), MW = 0.74, MH = 0.43, MY = 0.14 + MH / 2;
   mon.add(at(rbox(MW, MH, 0.016, M.satin('#0a0a0b'), 0.006, 5), 0, MY, 0));                                 // the bezel and panel
   mon.add(at(rbox(MW - 0.04, MH - 0.05, 0.026, M.lacquer({ color: '#0c0c0d', roughness: 0.34 }), 0.012, 5), 0, MY, 0.017)); // the back shell
@@ -383,11 +406,12 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   mon.position.set(-0.31, top, -0.72); mon.rotation.y = -0.6; scene.add(mon);
   mon.updateMatrixWorld();
   const S = new THREE.Vector3(); screen.getWorldPosition(S);
-  const N = V(0, 0, 1).applyQuaternion(screen.getWorldQuaternion(new THREE.Quaternion())).normalize(); // the screen faces the designer
+  const N = V(0, 0, 1).applyQuaternion(screen.getWorldQuaternion(new THREE.Quaternion())).normalize(); // the screen faces the chair
   const side = V(0, 1, 0).cross(N).normalize(); // along the screen, toward the monitor's far end
   const screenLight = L(new THREE.PointLight('#ffe9c4', 0, 1.6, 2), 1.1); screenLight.position.copy(S).addScaledVector(N, 0.25);
   const cursor = mesh(new THREE.PlaneGeometry(0.006, 0.009), M.glow('#fff1c2', 0.7), { cast: false }); scene.add(cursor);
   cursor.quaternion.copy(screen.getWorldQuaternion(new THREE.Quaternion()));
+  cursor.position.copy(S).addScaledVector(side, 0.12).add(V(0, 0.04, 0)).addScaledVector(N, 0.001);
 
   /* ---------- keyboard, mouse, the pen tablet in front, the tablet on its stand at the right ---------- */
   const kb = new THREE.Group(), keyM = M.satin('#0e0d0f');
@@ -402,7 +426,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const mouse = new THREE.Group();
   const shell = mesh(new THREE.SphereGeometry(0.03, 48, 32), M.lacquer()); shell.scale.set(1, 0.5, 1.75); shell.position.y = 0.012; mouse.add(shell);
   const wheel = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.006, 20), M.gold()); wheel.rotation.z = Math.PI / 2; wheel.position.set(0, 0.028, 0.03); mouse.add(wheel);
-  scene.add(mouse);
+  mouse.position.set(0.4, top + 0.002, -0.9); mouse.rotation.y = -0.2; scene.add(mouse);
   const pad = new THREE.Group(); pad.add(rbox(0.42, 0.009, 0.27, new THREE.MeshPhysicalMaterial({ color: '#080808', roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2, envMapIntensity: 0.1 }), 0.008, 4));
   pad.add(at(mesh(new THREE.PlaneGeometry(0.33, 0.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex.darkGlass(660, 400) }), { cast: false }), 0.03, 0.0047, 0)); pad.add(at(box(0.004, 0.0008, 0.2, M.gold()), -0.155, 0.005, 0));
   for (let i = 0; i < 4; i++) pad.add(at(rbox(0.022, 0.003, 0.012, M.satin('#1a191b'), 0.002), -0.18, 0.006, -0.07 + i * 0.045));
@@ -456,7 +480,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   lamp.updateMatrixWorld(); const lampWorld = new THREE.Vector3(); bulb.getWorldPosition(lampWorld);
   const spot = L(new THREE.SpotLight('#ffc77a', 0, 6, 0.62, 0.65, 1.4), 9); spot.position.copy(lampWorld).add(V(0, -0.02, 0));
   spot.target.position.set(-0.1, top, -0.78); scene.add(spot.target);
-  spot.castShadow = true; spot.shadow.camera.layers.enable(2); spot.shadow.mapSize.set(shadowSize, shadowSize); spot.shadow.bias = -0.0003; spot.shadow.normalBias = 0.02; spot.shadow.radius = 3;
+  spot.castShadow = true; spot.shadow.mapSize.set(shadowSize, shadowSize); spot.shadow.bias = -0.0003; spot.shadow.normalBias = 0.02; spot.shadow.radius = 3;
   const motes = dust({ count: small ? 120 : 220, box: [1.6, 1.0, 1.2], center: [-0.4, 1.35, -1.0], size: 0.014, color: '#ffe0a8', opacity: 0.28, seed: 5 }); scene.add(motes.points);
   const roomDust = dust({ count: small ? 90 : 160, box: [4.2, 2.2, 2.6], center: [0, 1.6, -0.9], size: 0.012, color: '#ffe8bf', opacity: 0.12, seed: 8 }); scene.add(roomDust.points);
 
@@ -478,20 +502,16 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   }
   chair.position.set(0.27, 0, -1.6); chair.rotation.y = -0.22; chair.traverse((o) => { o.castShadow = true; o.receiveShadow = true; }); scene.add(chair);
 
-  /* ---------- the designer, a golden rim behind, a low fill that keeps the shadows readable ---------- */
-  const designer = await designerP; scene.add(designer.group);
-  // the figure is drawn, shadowed and occluded like everything else, but left out of the desk's reflection (it barely shows there)
-  designer.group.traverse((o) => o.layers.set(2)); camera.layers.enable(2);
-  const rim = L(new THREE.SpotLight('#ffc77e', 0, 5, 0.5, 0.65, 1.5), 9); rim.position.set(0.85, 2.55, -2.2); rim.target.position.set(0.2, 1.22, -1.38); scene.add(rim.target);
-  rim.castShadow = true; rim.shadow.camera.layers.enable(2); rim.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); rim.shadow.bias = -0.0004;
-  if (rich) { const ra = new THREE.RectAreaLight('#ffc57a', 0, 0.9, 0.5); ra.position.set(0.25, 1.65, -2.2); ra.lookAt(0.2, 1.22, -1.3); L(ra, 7); }
+  /* ---------- a golden rim on the empty chair, a soft key across its back, a low fill that keeps the shadows readable ---------- */
+  const rim = L(new THREE.SpotLight('#ffc77e', 0, 5, 0.5, 0.65, 1.5), 9); rim.position.set(0.85, 2.55, -2.2); rim.target.position.set(0.27, 1.0, -1.7); scene.add(rim.target);
+  rim.castShadow = true; rim.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); rim.shadow.bias = -0.0004;
+  if (rich) { const ra = new THREE.RectAreaLight('#ffc57a', 0, 0.9, 0.5); ra.position.set(0.25, 1.65, -2.2); ra.lookAt(0.27, 1.0, -1.6); L(ra, 7); }
   const fill = L(new THREE.PointLight('#ffd9a6', 0, 3, 2), 0.7); fill.position.set(0.3, 1.25, 0.2);
-  // the lamp's warmth carried up onto the hood and shoulders, from above and to the left
-  const key = L(new THREE.SpotLight('#ffc983', 0, 4, 0.32, 0.9, 1.5), 11); key.position.set(-0.75, 2.5, -0.55); key.target.position.set(0.18, 1.3, -1.3); scene.add(key.target);
+  const key = L(new THREE.SpotLight('#ffc983', 0, 4, 0.32, 0.9, 1.5), 7); key.position.set(-0.75, 2.5, -0.55); key.target.position.set(0.27, 1.15, -1.78); scene.add(key.target);
 
   /* ---------- batch everything that never moves into a few dozen draw calls ---------- */
   const live = new Set([screenM, emblemM, inner.material, bulb.material, cursor.material, ...glows.map(([m]) => m)]);
-  batchStatic(scene, new Set([designer.group, mouse, cursor, skull, reflector].filter(Boolean)), live);
+  batchStatic(scene, new Set([cursor, skull, reflector].filter(Boolean)), live);
 
   /* ---------- post: ambient occlusion on desktop, the depth of field kept subtle ---------- */
   let gtao = null;
@@ -509,7 +529,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
 
   /* ---------- camera path: the reference shot, past the skull, round the monitor's edge, into the screen ---------- */
   const rigAt = (p, l, fov) => Object.assign(rig, { x: p.x, y: p.y, z: p.z, lookX: l.x, lookY: l.y, lookZ: l.z, fov });
-  const approach = N.clone().multiplyScalar(Math.cos(0.8)).addScaledVector(side, Math.sin(0.8)).normalize(); // from the far end, clear of the designer
+  const approach = N.clone().multiplyScalar(Math.cos(0.8)).addScaledVector(side, Math.sin(0.8)).normalize(); // from the monitor's far end
   const at3 = (d, dir = N, up = 0.03) => S.clone().addScaledVector(dir, d).add(V(0, up, 0));
   const path = new THREE.CatmullRomCurve3([V(0.16, 1.0, 0.75), V(-0.18, 1.07, 0.5), V(-1.02, 1.24, -0.08), V(-1.17, 1.33, -0.88), at3(0.62, approach, 0.05), at3(0.42), at3(0.3, N, 0.0)], false, 'centripetal');
   const aims = new THREE.CatmullRomCurve3([V(0.16, 1.2, -1.2), V(-0.3, 1.13, -0.95), V(-0.64, 1.0, -0.86), V(-0.36, 1.16, -0.98), S.clone(), S.clone(), S.clone()], false, 'centripetal');
@@ -537,10 +557,6 @@ export async function createOffice({ canvas, small = false, hd = false }) {
     const u = ease(clamp(t / FILM.length));
     rigAt(path.getPointAt(u), aims.getPointAt(u), (camera.aspect < 1 ? 29 : 36) - (camera.aspect < 1 ? 5 : 8) * seg(t, 5.2, FILM.length));
     rig.breathe = 0.005; rig.focus = 0; rig.aperture = 0.0011 * (1 - seg(t, 6.2, FILM.length));
-    const mx = Math.sin(clock * 0.9) * 0.025, mz = Math.cos(clock * 0.7) * 0.018;
-    const hp = designer.update(clock, mx, mz);
-    mouse.position.set(hp.x, top + 0.002, hp.z); mouse.rotation.y = -0.2 + mx * 1.2;
-    cursor.position.copy(S).addScaledVector(side, 0.12 - mx * 4).add(V(0, 0.04 + mz * 3, 0)).addScaledVector(N, 0.001);
     motes.tick(clock); roomDust.tick(clock);
     stage.render(clock, { force: true });
   }
