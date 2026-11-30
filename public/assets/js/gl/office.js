@@ -262,6 +262,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const rich = !small; // the desktop build adds area lights, ambient occlusion, depth of field and desk reflections
   const stage = createStage({ canvas, background: '#050404', fov: 36, bloom: true, dof: rich, shadows: true, msaa: small ? 2 : 4, dprMax: hd ? 1 : small ? 1.6 : 1.5, pointer: false });
   if (!stage.ok) return null;
+  const designerP = createDesigner({ quality: hd ? 0.8 : small ? 1.6 : 1 }); // meshed in workers while the room is built
   const { scene, rig, look, renderer, composer, camera } = stage;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // the lights never move: shadows are redrawn now and then, for the breathing and the mouse
@@ -349,6 +350,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   if (rich) {
     reflector = new Reflector(new THREE.PlaneGeometry(2.96, deskD - 0.04), { shader: DeskReflect, textureWidth: hd ? 2048 : 768, textureHeight: hd ? 1152 : 432, clipBias: 0.0005, multisample: 0 });
     Object.assign(reflector.material, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    { const grc = reflector.getReflectionCamera.bind(reflector); reflector.getReflectionCamera = (c) => { const rc = grc(c); rc.layers.mask = 1; return rc; }; }
     reflector.rotation.x = -Math.PI / 2; reflector.position.set(0, top + 0.0006, deskZ); reflector.renderOrder = 1; scene.add(reflector);
   }
 
@@ -454,20 +456,20 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   lamp.updateMatrixWorld(); const lampWorld = new THREE.Vector3(); bulb.getWorldPosition(lampWorld);
   const spot = L(new THREE.SpotLight('#ffc77a', 0, 6, 0.62, 0.65, 1.4), 9); spot.position.copy(lampWorld).add(V(0, -0.02, 0));
   spot.target.position.set(-0.1, top, -0.78); scene.add(spot.target);
-  spot.castShadow = true; spot.shadow.mapSize.set(shadowSize, shadowSize); spot.shadow.bias = -0.0003; spot.shadow.normalBias = 0.02; spot.shadow.radius = 3;
+  spot.castShadow = true; spot.shadow.camera.layers.enable(2); spot.shadow.mapSize.set(shadowSize, shadowSize); spot.shadow.bias = -0.0003; spot.shadow.normalBias = 0.02; spot.shadow.radius = 3;
   const motes = dust({ count: small ? 120 : 220, box: [1.6, 1.0, 1.2], center: [-0.4, 1.35, -1.0], size: 0.014, color: '#ffe0a8', opacity: 0.28, seed: 5 }); scene.add(motes.points);
   const roomDust = dust({ count: small ? 90 : 160, box: [4.2, 2.2, 2.6], center: [0, 1.6, -0.9], size: 0.012, color: '#ffe8bf', opacity: 0.12, seed: 8 }); scene.add(roomDust.points);
 
   /* ---------- the executive chair: high stitched back, gold piping, padded arms, gas lift, five-star base ---------- */
   const chair = new THREE.Group(), lea = M.leather();
-  chair.add(at(rbox(0.58, 0.11, 0.54, lea, 0.05, 6), 0, 0.5, 0));
+  chair.add(at(rbox(0.58, 0.11, 0.54, lea, 0.05, 6), 0, 0.48, 0));
   const back = new THREE.Group(); back.add(rbox(0.62, 0.9, 0.1, lea, 0.05, 6));
   for (let i = 0; i < 6; i++) back.add(at(rbox(0.56, 0.012, 0.006, M.matte('#060606'), 0.002), 0, -0.32 + i * 0.13, 0.052));
   for (const cx of [-0.3, 0.3]) back.add(at(rbox(0.008, 0.88, 0.104, M.polished(), 0.004), cx, 0, 0));
   back.add(at(rbox(0.6, 0.008, 0.104, M.polished(), 0.004), 0, 0.446, 0));
-  back.position.set(0, 1.04, -0.29); back.rotation.x = -0.1; chair.add(back);
-  for (const sx of [-1, 1]) { chair.add(tube([V(sx * 0.29, 0.5, -0.16), V(sx * 0.32, 0.62, -0.12), V(sx * 0.32, 0.68, 0.02), V(sx * 0.32, 0.68, 0.14)], 0.012, M.chrome())); chair.add(at(rbox(0.07, 0.03, 0.28, lea, 0.014), sx * 0.32, 0.7, 0.03)); }
-  chair.add(at(mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.18, 32), M.chrome()), 0, 0.36, 0), at(mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.14, 32), M.satin('#121113')), 0, 0.2, 0));
+  back.position.set(0, 1.02, -0.29); back.rotation.x = -0.1; chair.add(back);
+  for (const sx of [-1, 1]) { chair.add(tube([V(sx * 0.29, 0.46, -0.16), V(sx * 0.32, 0.58, -0.12), V(sx * 0.32, 0.64, 0.02), V(sx * 0.32, 0.64, 0.14)], 0.012, M.chrome())); chair.add(at(rbox(0.07, 0.03, 0.28, lea, 0.014), sx * 0.32, 0.66, 0.03)); }
+  chair.add(at(mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 32), M.chrome()), 0, 0.33, 0), at(mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.14, 32), M.satin('#121113')), 0, 0.2, 0));
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2 + 0.3, endP = V(Math.cos(a) * 0.33, 0.07, Math.sin(a) * 0.33);
     chair.add(mesh(loft(new THREE.CatmullRomCurve3([V(0, 0.13, 0), V(Math.cos(a) * 0.16, 0.1, Math.sin(a) * 0.16), endP]), (t) => [0.022 * (1 - t * 0.35), 0.014], { segments: 20, radial: 16 }), M.polished()));
@@ -477,13 +479,15 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   chair.position.set(0.27, 0, -1.6); chair.rotation.y = -0.22; chair.traverse((o) => { o.castShadow = true; o.receiveShadow = true; }); scene.add(chair);
 
   /* ---------- the designer, a golden rim behind, a low fill that keeps the shadows readable ---------- */
-  const designer = createDesigner(); scene.add(designer.group);
-  const rim = L(new THREE.SpotLight('#ffc77e', 0, 5, 0.5, 0.65, 1.5), 9); rim.position.set(0.85, 2.55, -2.2); rim.target.position.set(0.2, 1.4, -1.3); scene.add(rim.target);
-  rim.castShadow = true; rim.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); rim.shadow.bias = -0.0004;
-  if (rich) { const ra = new THREE.RectAreaLight('#ffc57a', 0, 0.9, 0.5); ra.position.set(0.25, 1.65, -2.2); ra.lookAt(0.2, 1.4, -1.2); L(ra, 7); }
+  const designer = await designerP; scene.add(designer.group);
+  // the figure is drawn, shadowed and occluded like everything else, but left out of the desk's reflection (it barely shows there)
+  designer.group.traverse((o) => o.layers.set(2)); camera.layers.enable(2);
+  const rim = L(new THREE.SpotLight('#ffc77e', 0, 5, 0.5, 0.65, 1.5), 9); rim.position.set(0.85, 2.55, -2.2); rim.target.position.set(0.2, 1.22, -1.38); scene.add(rim.target);
+  rim.castShadow = true; rim.shadow.camera.layers.enable(2); rim.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); rim.shadow.bias = -0.0004;
+  if (rich) { const ra = new THREE.RectAreaLight('#ffc57a', 0, 0.9, 0.5); ra.position.set(0.25, 1.65, -2.2); ra.lookAt(0.2, 1.22, -1.3); L(ra, 7); }
   const fill = L(new THREE.PointLight('#ffd9a6', 0, 3, 2), 0.7); fill.position.set(0.3, 1.25, 0.2);
   // the lamp's warmth carried up onto the hood and shoulders, from above and to the left
-  const key = L(new THREE.SpotLight('#ffc983', 0, 4, 0.32, 0.9, 1.5), 11); key.position.set(-0.75, 2.5, -0.55); key.target.position.set(0.18, 1.45, -1.28); scene.add(key.target);
+  const key = L(new THREE.SpotLight('#ffc983', 0, 4, 0.32, 0.9, 1.5), 11); key.position.set(-0.75, 2.5, -0.55); key.target.position.set(0.18, 1.3, -1.3); scene.add(key.target);
 
   /* ---------- batch everything that never moves into a few dozen draw calls ---------- */
   const live = new Set([screenM, emblemM, inner.material, bulb.material, cursor.material, ...glows.map(([m]) => m)]);
@@ -535,7 +539,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
     rig.breathe = 0.005; rig.focus = 0; rig.aperture = 0.0011 * (1 - seg(t, 6.2, FILM.length));
     const mx = Math.sin(clock * 0.9) * 0.025, mz = Math.cos(clock * 0.7) * 0.018;
     const hp = designer.update(clock, mx, mz);
-    mouse.position.set(hp.x - 0.012, top + 0.002, hp.z + 0.04); mouse.rotation.y = mx * 3;
+    mouse.position.set(hp.x, top + 0.002, hp.z); mouse.rotation.y = -0.2 + mx * 1.2;
     cursor.position.copy(S).addScaledVector(side, 0.12 - mx * 4).add(V(0, 0.04 + mz * 3, 0)).addScaledVector(N, 0.001);
     motes.tick(clock); roomDust.tick(clock);
     stage.render(clock, { force: true });
