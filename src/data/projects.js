@@ -22,7 +22,7 @@ export const projects = [
     client: 'JJ Creatives',
     categories: ['Print', 'Digital'],
     summary: 'Nine services on one publication material, framed by a broken gold rule.',
-    cover: { img: '/assets/img/work/pubmat.webp', alt: 'The JJ Creatives services pubmat: nine service photographs on charcoal inside a thin gold frame' },
+    cover: 'pubmat',
     caseStudy: 'services-pubmat',
     size: 'tall',
   },

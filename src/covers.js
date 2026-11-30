@@ -107,10 +107,26 @@ ${cells.map(([x, y, w, h, r], i) => `<g transform="rotate(${r} ${x + w / 2} ${y 
     const g = uid('rg');
     return wrap('0 0 800 1000', `<defs>${goldGradient(g, { x2: 800 })}<filter id="${g}f"><feColorMatrix type="matrix" values=".5 .45 .2 0 .06  .42 .42 .18 0 .04  .3 .3 .16 0 .02  0 0 0 1 0"/><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="${g}l"><rect width="400" height="1000"/></clipPath><clipPath id="${g}rr"><rect x="400" width="400" height="1000"/></clipPath></defs>
 <rect width="800" height="1000" fill="#0c0b0a"/>
-<image href="/assets/img/services/photo-enhancement.webp" width="800" height="1000" preserveAspectRatio="xMidYMid slice" filter="url(#${g}f)" clip-path="url(#${g}l)"/>
-<image href="/assets/img/services/photo-enhancement.webp" width="800" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#${g}rr)"/>
+<image href="/assets/img/services/still-life.webp" width="800" height="1000" preserveAspectRatio="xMidYMid slice" filter="url(#${g}f)" clip-path="url(#${g}l)"/>
+<image href="/assets/img/services/still-life.webp" width="800" height="1000" preserveAspectRatio="xMidYMid slice" clip-path="url(#${g}rr)"/>
 <path d="M400 0V1000" stroke="url(#${g})" stroke-width="5"/><circle cx="400" cy="500" r="30" fill="#0c0b0a" stroke="url(#${g})" stroke-width="4"/><path d="M388 488l-12 12 12 12M412 488l12 12-12 12" stroke="#f3eee2" stroke-width="4" fill="none"/>
 <text x="40" y="960" fill="#f3eee2" font-family="Archivo, sans-serif" font-size="22" letter-spacing="4">BEFORE</text><text x="760" y="960" text-anchor="end" fill="#f3eee2" font-family="Archivo, sans-serif" font-size="22" letter-spacing="4">AFTER</text>`, 'Concept: a photograph split down the middle, faded and soft on the left, corrected on the right');
+  },
+
+  // Services pubmat — a layout diagram of the publication (its photographs are not reproduced)
+  pubmat() {
+    const g = uid('pg');
+    const names = ['LOGO ANIMATIONS', 'VECTOR ANIMATION', 'VIDEO EDITING', '3D MODELLING', 'DRONE MASTERSHOTS', 'PHOTO MONTAGE', 'PHOTO ENHANCEMENT', 'LOGO CREATION', 'VECTOR CREATION'];
+    const cell = (x, y, i) => `<g transform="translate(${x} ${y})"><rect width="150" height="250" fill="#15120e" stroke="#3a2f1d" stroke-width="2"/><path d="M20 210L60 150L90 185L115 140L130 210Z" fill="#2a2216"/><circle cx="105" cy="70" r="18" fill="#3a2f1d"/><text x="75" y="282" text-anchor="middle" fill="#f3eee2" font-family="Bebas Neue, Impact, sans-serif" font-size="19" letter-spacing="1">${names[i]}</text><rect x="25" y="294" width="100" height="4" fill="#5a4a30"/></g>`;
+    const row1 = [0, 1, 2, 3, 4].map((i) => cell(60 + i * 176, 250, i)).join('');
+    const row2 = [5, 6, 7, 8].map((i) => cell(148 + (i - 5) * 176, 590, i)).join('');
+    return wrap('0 0 1000 1000', `<defs>${goldGradient(g, { x2: 1000 })}</defs><rect width="1000" height="1000" fill="#1b1b1c"/>
+<path d="M40 110H430M570 110H960V950H300M40 110V900" stroke="url(#${g})" stroke-width="4" fill="none"/>
+<path d="M0 1000L120 840" stroke="url(#${g})" stroke-width="6"/>
+<g transform="translate(452 50) scale(.094)" fill="url(#${g})"><path d="${MONO.J}"/><path d="${MONO.C}"/></g>
+<text x="60" y="205" fill="#f3eee2" font-family="Bebas Neue, Impact, sans-serif" font-size="64">OUR SERVICES:</text>
+<text x="940" y="170" text-anchor="end" fill="#e9c976" font-family="Bebas Neue, Impact, sans-serif" font-size="30">0939-649-1633 (VIBER READY)</text>
+${row1}${row2}`, 'Layout diagram of the services pubmat: a broken gold frame, the monogram at the top, nine service panels in a row of five over a row of four');
   },
 
   // This website

@@ -1,5 +1,8 @@
-// Home: the monogram lands in the gate, then the camera flies through the C's opening into the services reel.
+// Home: the gold monogram assembles out of particles in the gate; the scroll brings it to the centre of the
+// frame, then the camera flies through the C's opening into the services reel.
+// With WebGL the mark is live 3D (gl/hero.js); without it, the SVG mark performs the same move.
 import { boot, start, gateIntro, slit, readFill, reduced, finePointer, gsap } from '/assets/js/site.js';
+import { createHero3D } from '/assets/js/gl/hero.js';
 
 const ctx = boot();
 if (ctx) {
@@ -7,41 +10,83 @@ if (ctx) {
   const hero = document.querySelector('[data-scene="hero"]');
   const heroFrame = hero.querySelector('.frame');
   const mark = hero.querySelector('[data-hero-mark]');
-  const j = mark.querySelector('.mono-j'), c = mark.querySelector('.mono-c');
+  const canvas = hero.querySelector('.hero-gl');
   const titleFx = slit(hero.querySelector('[data-slit]'));
-  // the offset that brings the C's opening (the transform origin, 77.2% 62.3% of the mark) to the frame's centre
-  const toCentre = () => {
-    const r = mark.getBoundingClientRect(), f = heroFrame.getBoundingClientRect();
-    return { x: f.left + f.width / 2 - (r.left + r.width * 0.772), y: f.top + f.height / 2 - (r.top + r.height * 0.623) };
-  };
 
-  // Opening shot (≤ 1.2 s): the gate draws, the J drops in, the C turns into place, the title rolls through the slits.
+  let gl = null;
+  try { gl = createHero3D({ canvas, anchor: mark, reduced, finePointer }); } catch (err) { console.warn('[hero] 3D unavailable:', err.message); }
+  if (gl) hero.classList.add('gl-on'); else canvas.remove();
+
+  const pose = { a: 0, p: 0 };          // 3D: assembly and scroll
+  const fb = { s: 1, k: 0 };            // SVG fallback: scale, and how far the C's opening has been pulled to centre
+
   reel.intro((tl) => {
     gateIntro(tl, hero.querySelector('.gate'), 0.05);
-    tl.fromTo(j, { y: -520, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'outOfCut' }, 0)
-      .fromTo(c, { rotation: -200, scale: 0.5, opacity: 0, svgOrigin: '660.5 623.5' }, { rotation: 0, scale: 1, opacity: 1, duration: 0.95, ease: 'arrive', svgOrigin: '660.5 623.5' }, 0.12);
-    titleFx.forEach((f, i) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 0.95, ease: 'outOfCut' }, 0.22 + i * 0.12));
-    tl.fromTo(hero.querySelectorAll('.hero-side, .hero-meta'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'arrive' }, 0.55);
+    if (gl) tl.fromTo(pose, { a: 0 }, { a: 1, duration: 1.35, ease: 'none' }, 0);
+    else {
+      const j = mark.querySelector('.mono-j'), c = mark.querySelector('.mono-c');
+      tl.fromTo(j, { y: -520, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'outOfCut' }, 0)
+        .fromTo(c, { rotation: -200, scale: 0.5, opacity: 0, svgOrigin: '660.5 623.5' }, { rotation: 0, scale: 1, opacity: 1, duration: 0.95, ease: 'arrive', svgOrigin: '660.5 623.5' }, 0.12);
+    }
+    titleFx.forEach((f, i) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 0.95, ease: 'outOfCut' }, 0.3 + i * 0.12));
+    tl.fromTo(hero.querySelectorAll('.hero-side, .hero-meta'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'arrive' }, 0.6);
   });
 
-  // Scroll: the copy and gate clear, the mark scales around the C's opening until its dark channel fills the frame.
+  // Scroll: copy and gate clear; the mark comes to the centre of the frame; then the dive through the C.
   reel.scene('hero', ({ main, exit, q }) => {
-    main.fromTo(q('.hero-copy'), { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: 18, duration: 0.32, ease: 'power1.in' }, 0)
+    main.fromTo(q('.hero-copy'), { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: 18, duration: 0.3, ease: 'power1.in' }, 0)
       .fromTo(q('.hero-meta'), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0)
-      .fromTo(q('.gate'), { scale: 1, opacity: 1 }, { scale: 1.3, opacity: 0, duration: 0.45, ease: 'power1.in' }, 0.05)
-      // push in: the C's opening travels to the centre of the frame, then the camera dives through it
-      .fromTo(mark, { x: 0, y: 0, scale: 1 }, { x: () => toCentre().x, y: () => toCentre().y, scale: 3.4, duration: 0.5, ease: 'power2.inOut' }, 0)
-      .to(mark, { scale: 18, duration: 0.5, ease: 'power3.in' }, 0.5);
-    exit.to(mark, { scale: 120, duration: 0.7, ease: 'power2.in' }, 0);
+      .fromTo(q('.gate'), { scale: 1, opacity: 1 }, { scale: 1.3, opacity: 0, duration: 0.45, ease: 'power1.in' }, 0.05);
+    if (gl) {
+      main.fromTo(pose, { p: 0 }, { p: 1 }, 0);
+      exit.fromTo(pose, { p: 1 }, { p: 2 }, 0);
+    } else {
+      main.fromTo(fb, { s: 1, k: 0 }, { s: 3.2, k: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
+        .fromTo(fb, { s: 3.2, k: 0 }, { s: 20, k: 1, duration: 0.5, ease: 'power3.in' }, 0.5);
+      exit.fromTo(fb, { s: 20, k: 1 }, { s: 140, k: 1, duration: 0.7, ease: 'power2.in' }, 0);
+    }
   });
 
-  // The rail: arrives out of the dark, then trucks right-to-left; the giant ground word drifts at a slower depth.
+  if (gl) {
+    reel.onFrame((f) => {
+      const live = reel.phase('hero') !== 'after';
+      gl.enabled = live;
+      if (live) gl.frame(f.time, pose.a, pose.p, f.dt);
+    });
+  } else {
+    // keep the mark's centre on the frame's centre while it grows; the last stretch pulls the C's opening to centre
+    let base = null;
+    const measure = () => {
+      const t = mark.style.transform; mark.style.transform = '';
+      const r = mark.getBoundingClientRect(), f = heroFrame.getBoundingClientRect();
+      base = { dx: f.left + f.width / 2 - (r.left + r.width / 2), dy: f.top + f.height / 2 - (r.top + r.height / 2), ox: r.width * 0.272, oy: r.height * 0.123 };
+      mark.style.transform = t;
+    };
+    addEventListener('resize', () => { base = null; });
+    reel.onFrame(() => {
+      if (!base) measure();
+      const c = Math.min(1, (fb.s - 1) / 2.2);
+      mark.style.transform = `translate(${(base.dx * c - fb.s * fb.k * base.ox).toFixed(1)}px, ${(base.dy * c - fb.s * fb.k * base.oy).toFixed(1)}px) scale(${fb.s.toFixed(3)})`;
+    });
+  }
+
+  // The rail: arrives out of the dark, then trucks right-to-left. Each photo plate slides inside its frame at a
+  // different depth, and the cards lean with the speed of the scroll (a whip, settling when you stop).
   reel.scene('rail', ({ enter, main, frame, q }) => {
     enter.fromTo(frame, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.4)
       .fromTo(q('.rail-track, .rail-head'), { scale: 1.12 }, { scale: 1, duration: 0.8, ease: 'power2.out', transformOrigin: '50% 50%' }, 0.2);
     const track = q('.rail-track')[0];
     main.fromTo(track, { x: () => innerWidth * 0.32 }, { x: () => -(track.scrollWidth - innerWidth * 0.72) }, 0)
-      .fromTo(q('.rail-ground'), { xPercent: 0 }, { xPercent: -28 }, 0);
+      .fromTo(q('.rail-ground'), { xPercent: 0 }, { xPercent: -28 }, 0)
+      .fromTo(q('.plate img'), { xPercent: 7 }, { xPercent: -7 }, 0);
+  });
+  const railTrack = document.querySelector('.rail-track');
+  let skew = 0;
+  if (!reduced) reel.onFrame((f) => {
+    if (!reel.onScreen('rail')) return;
+    const target = Math.max(-6, Math.min(6, -f.velocity * 4));
+    skew += (target - skew) * Math.min(1, f.dt * 6);
+    railTrack.style.setProperty('--skew', skew.toFixed(2));
   });
 
   readFill(ctx, 'statement');
@@ -51,8 +96,8 @@ if (ctx) {
     fx.forEach((f, i) => enter.fromTo(f, { p: 0 }, { p: 1, duration: 0.4 }, 0.5 + i * 0.1));
   });
 
-  // Ambient layer: the gate's spotlight leans toward a fine pointer (a damped follow), resting when it leaves.
-  if (finePointer && !reduced) {
+  // SVG fallback only: the gate's spotlight leans toward a fine pointer
+  if (!gl && finePointer && !reduced) {
     const light = { x: 50, y: 6 };
     const toX = gsap.quickTo(light, 'x', { duration: 1.2, ease: 'power3.out', onUpdate: () => heroFrame.style.setProperty('--lx', `${light.x.toFixed(2)}%`) });
     const toY = gsap.quickTo(light, 'y', { duration: 1.2, ease: 'power3.out', onUpdate: () => heroFrame.style.setProperty('--ly', `${light.y.toFixed(2)}%`) });

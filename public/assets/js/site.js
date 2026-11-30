@@ -3,6 +3,7 @@
 import { createReel } from '/assets/kit/reel.js';
 import { registerEases } from '/assets/kit/ease.js';
 import { typeFx } from '/assets/kit/type-fx.js';
+import { createDust } from '/assets/js/gl/dust.js';
 
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -28,7 +29,9 @@ export function boot() {
 /** Start the reel, then honour a #hash that points into a pinned scene. */
 export function start(ctx) {
   if (!ctx) return;
+  flowTitles(ctx);
   ctx.reel.start();
+  if (!reduced) { createDust({ reel: ctx.reel }); revealMedia(); }
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash) requestAnimationFrame(() => jumpTo(ctx, hash, true));
 }
@@ -141,4 +144,31 @@ export function readFill(ctx, name) {
   const fx = typeFx(el, 'read-fill', { dim: 0.18, soft: 4 });
   if (!ctx.reel.reduced) fx.p = 0; // dim until the scroll reads it
   ctx.reel.scene(name, ({ main }) => { main.fromTo(fx, { p: 0 }, { p: 1, duration: 0.82 }, 0.05); });
+}
+
+/** Section titles in reading scenes come into focus as their section rises into the frame (blur-resolve). */
+function flowTitles(ctx) {
+  document.querySelectorAll('[data-scene][data-flow]').forEach((scene) => {
+    const h = scene.querySelector('.display-2:not([data-slit])');
+    if (!h || h.closest('.tfx')) return;
+    const fx = typeFx(h, 'blur-resolve', { blur: 9, track: 0.1 });
+    if (!ctx.reel.reduced) fx.p = 0;
+    ctx.reel.scene(scene.dataset.scene, ({ enter }) => { enter.fromTo(fx, { p: 0 }, { p: 1, duration: 0.45 }, 0.4); });
+  });
+}
+
+/** Pictures below the fold open like a shutter as they enter, the image settling from a slight push-in. */
+function revealMedia() {
+  if (!gsap || !('IntersectionObserver' in window)) return;
+  const els = [...document.querySelectorAll('.cover, .sheet-item > img')].filter((el) => el.getBoundingClientRect().top > innerHeight * 0.9);
+  if (!els.length) return;
+  els.forEach((el) => el.classList.add('reveal-ready'));
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target; io.unobserve(el);
+    gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'inShot', onComplete: () => { el.classList.remove('reveal-ready'); el.style.clipPath = ''; } });
+    const inner = el.matches('img') ? null : el.querySelector(':scope > svg, :scope > img');
+    if (inner) gsap.fromTo(inner, { scale: 1.16 }, { scale: 1, duration: 1.5, ease: 'inShot', clearProps: 'transform' });
+  }), { rootMargin: '0px 0px -10% 0px' });
+  els.forEach((el) => io.observe(el));
 }

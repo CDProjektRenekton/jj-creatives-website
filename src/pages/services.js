@@ -62,7 +62,7 @@ ${services.map(serviceScene).join('')}
     <p class="sheet-intro">Everything on the reel, in one list: who each service is for, what you receive and where prices start. Every quote is fixed before work begins.</p>
     <div class="sheet-list">
       ${services.map((s) => `<article class="sheet-item" id="sheet-${s.slug}">
-        <img src="/assets/img/services/${s.slug}.webp" alt="" width="628" height="1074" loading="lazy">
+        <img src="/assets/img/services/${s.slug}.webp" alt="" width="1200" height="1200" loading="lazy">
         <div class="sheet-body">
           <h3>${s.title}</h3>
           <p class="sheet-line">${s.line}</p>

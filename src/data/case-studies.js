@@ -28,7 +28,7 @@ export const caseStudies = [
     title: 'Services Pubmat',
     client: 'JJ Creatives',
     services: ['Logo Creation', 'Photo Montage'],
-    cover: { img: '/assets/img/work/pubmat.webp', alt: 'The JJ Creatives services pubmat' },
+    cover: 'pubmat',
     lede: 'Nine services, one image, readable on a phone: the publication material this website is built from.',
     brief:
       'Show all nine services in one image that works as a social post and as a printout, with the contact details readable at phone size.',

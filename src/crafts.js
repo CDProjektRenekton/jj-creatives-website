@@ -115,10 +115,10 @@ function vectorAnimation() {
 
 /* ---------- 5. Photo Enhancement: before / after you can drag ---------- */
 function photoEnhancement() {
-  const src = svcImg('photo-enhancement');
+  const src = svcImg('still-life');
   return `<div class="pe" data-pe style="--split: 50%">
-  <img class="pe-before" src="${src}" alt="" width="628" height="1070" loading="lazy">
-  <div class="pe-after"><img src="${src}" alt="" width="628" height="1070" loading="lazy"></div>
+  <img class="pe-before" src="${src}" alt="" width="1200" height="1200" loading="lazy">
+  <div class="pe-after"><img src="${src}" alt="" width="1200" height="1200" loading="lazy"></div>
   <div class="pe-grain" aria-hidden="true"></div>
   <div class="pe-line" aria-hidden="true"><span></span></div>
   <span class="pe-tag pe-tag-b" aria-hidden="true">Before</span><span class="pe-tag pe-tag-a" aria-hidden="true">After</span>
@@ -132,7 +132,7 @@ function photoEnhancement() {
 /* ---------- 6. Photo Montage: loose photos assembled into one sequence ---------- */
 const MONTAGE = ['photo-montage', 'video-editing', 'drone-mastershots', 'vector-animation', 'logo-animations', '3d-modelling'];
 function photoMontage() {
-  return `<div class="pm" data-pm>${MONTAGE.map((slug, i) => `<figure class="pm-plate" data-i="${i}"><img src="${svcImg(slug)}" alt="" width="628" height="1074" loading="lazy"></figure>`).join('')}
+  return `<div class="pm" data-pm>${MONTAGE.map((slug, i) => `<figure class="pm-plate" data-i="${i}"><img src="${svcImg(slug)}" alt="" width="1200" height="1200" loading="lazy"></figure>`).join('')}
 <div class="pm-card" aria-hidden="true"><span>Montage</span><small>6 photos · 1 sequence</small></div></div>`;
 }
 
@@ -151,7 +151,7 @@ function videoEditing() {
   const clips = CLIPS.map((c, i) => { const s = `<button class="ve-clip" type="button" data-i="${i}" data-x="${f1(x * 1000) / 1000}" style="--x:${x};--w:${c.w}" aria-label="Jump the edit to clip ${i + 1}: ${c.label}"><img src="${svcImg(c.slug)}" alt="" loading="lazy" width="80" height="136"><span>${c.label}</span></button>`; x += c.w; return s; }).join('');
   const rnd = seeded(11);
   const bars = Array.from({ length: 120 }, (_, i) => { const h = 6 + rnd() * 26 * (0.6 + 0.4 * Math.sin(i / 7)); return `<rect x="${i * 5}" y="${f1(20 - h / 2)}" width="3" height="${f1(h)}"/>`; }).join('');
-  const shots = CLIPS.map((c, i) => `<img class="ve-shot" data-i="${i}" src="${svcImg(c.slug)}" alt="" loading="lazy" width="628" height="1074">`).join('');
+  const shots = CLIPS.map((c, i) => `<img class="ve-shot" data-i="${i}" src="${svcImg(c.slug)}" alt="" loading="lazy" width="1200" height="1200">`).join('');
   const ticks = Array.from({ length: VE_SECONDS / 5 + 1 }, (_, i) => `<span style="--x:${(i * 5) / VE_SECONDS}">${String(i * 5).padStart(2, '0')}s</span>`).join('');
   return `<div class="ve" data-ve>
   <div class="ve-monitor">${shots}<span class="ve-title-safe" aria-hidden="true"></span><p class="ve-lower" aria-hidden="true"><b>JJ Creatives</b><span>Video Editing</span></p><output class="ve-tc" aria-hidden="true">00:00:00:00</output></div>

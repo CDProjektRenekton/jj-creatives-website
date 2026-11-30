@@ -96,4 +96,4 @@ public/assets/img/     service photos from the pubmat, share image, icons
 ## Credits
 
 Cinematic UI kit (MIT, akseolabs-seo/cinematic-ui) · GSAP · Lenis · Bebas Neue and Archivo via Google Fonts.
-Service photographs are cropped from the JJ Creatives services pubmat.
+Service images are original 3D still lifes rendered with the Cinematic UI stage (Three.js); no pubmat photographs are used.

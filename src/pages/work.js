@@ -3,6 +3,7 @@ import { projects, categories } from '../data/projects.js';
 import { caseStudies } from '../data/case-studies.js';
 import { MONO, goldGradient } from '../monogram.js';
 import { coverHtml, ctaBand } from './shared.js';
+import { covers } from '../covers.js';
 
 export function workPage() {
   const used = categories.filter((c) => projects.some((p) => p.categories.includes(c)));
@@ -92,7 +93,7 @@ function figure(kind) {
 </svg><figcaption>The C’s centre sits on the J’s stem axis.</figcaption></figure>`;
   }
   if (kind === 'pubmat') {
-    return `<figure class="cs-figure cs-figure-photo"><img src="/assets/img/work/pubmat.webp" alt="The full JJ Creatives services pubmat" loading="lazy" width="1600" height="1373"><figcaption>The services pubmat, as published.</figcaption></figure>`;
+    return `<figure class="cs-figure">${covers.pubmat()}<figcaption>The pubmat’s layout: the broken frame, the monogram in its gap, five services over four.</figcaption></figure>`;
   }
   return '';
 }

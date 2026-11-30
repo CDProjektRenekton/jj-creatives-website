@@ -135,6 +135,7 @@ export function page(o) {
 <link rel="stylesheet" href="/assets/kit/reel.css">
 <link rel="stylesheet" href="/assets/css/main.css">
 <script>document.documentElement.classList.add('js')</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld)}</script>
 </head>
 <body class="${o.bodyClass || ''}">

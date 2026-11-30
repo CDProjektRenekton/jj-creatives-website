@@ -1,3 +1,4 @@
+import { createModel3D } from '/assets/js/gl/model3d.js';
 // The nine service performances. Each `setup(scene)` returns { render(p, t) }:
 // p (0–1) is the service's own playhead, driven by scroll; t is ambient time for loops (frozen in reduced motion).
 // Every render is a pure function of (p, t), so any scroll position reproduces the same frame.
@@ -182,6 +183,17 @@ function droneMastershots(scene) {
 /* 9 · 3D Modelling — extrude, wireframe to solid to render, turn; a fine pointer can lean the model */
 function modelling(scene, { finePointer, gsap, reduced }) {
   const m = scene.querySelector('[data-m3d]'), obj = m.querySelector('.m3d-obj'), modes = [...m.querySelectorAll('.m3d-modes li')];
+  // live WebGL model when available; the CSS-layered extrusion below is the fallback
+  let gl = null;
+  try { gl = createModel3D(m, { finePointer, reduced }); } catch (err) { console.warn('[3d] fallback:', err.message); }
+  if (gl) {
+    m.classList.add('gl-on');
+    let mode = -1;
+    return {
+      render(p, t = 0) { const k = gl.render(p, t); if (k !== mode) { modes.forEach((li, i) => li.classList.toggle('on', i === k)); mode = k; } },
+      set enabled(v) { gl.enabled = v; },
+    };
+  }
   const lean = { x: 0, y: 0 };
   if (finePointer && gsap && !reduced) {
     const toX = gsap.quickTo(lean, 'x', { duration: 0.6, ease: 'power3.out' }), toY = gsap.quickTo(lean, 'y', { duration: 0.6, ease: 'power3.out' });

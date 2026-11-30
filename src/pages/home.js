@@ -15,6 +15,7 @@ export function home() {
   const body = `
 <section class="hero" data-scene="hero" data-still="0" style="--length: 230">
   <div class="frame">
+    <canvas class="hero-gl" aria-hidden="true"></canvas>
     ${gate('hero-gate')}
     <div class="hero-mark" data-hero-mark>${monogram({ id: 'herog' })}</div>
     <div class="hero-copy">
@@ -38,7 +39,7 @@ export function home() {
     <ol class="rail-track">
       ${services.map((s, i) => `<li class="rail-card">
         <a href="/services/#${s.slug}">
-          <span class="plate"><img src="/assets/img/services/${s.slug}.webp" alt="${esc(s.title)}: ${esc(s.line)}" width="628" height="1074" loading="${i < 3 ? 'eager' : 'lazy'}"></span>
+          <span class="plate"><img src="/assets/img/services/${s.slug}.webp" alt="${esc(s.title)}: ${esc(s.line)}" width="1200" height="1200" loading="${i < 3 ? 'eager' : 'lazy'}"></span>
           <span class="rail-num">${String(i + 1).padStart(2, '0')}</span>
           <span class="rail-title">${s.title}</span>
           <span class="rail-line">${s.line}</span>
