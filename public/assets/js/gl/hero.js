@@ -116,7 +116,8 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
   }
 
   /** Draw one frame. a: assembly 0–1 (intro). p: 0–1 centre then dive (hero main), 1–2 through and fade (exit). */
-  function frame(time, a, p, dt = 1 / 60) {
+  function frame(time, a, p, dt = 1 / 60, pull = 0) {
+    p = Math.max(p, 0.5 * pull); // pull 1 = the centred close-up (where the intro film hands over), 0 = the resting gate pose
     const k = 1 - Math.exp(-dt * 5);
     lean.x += (lean.tx - lean.x) * k; lean.y += (lean.ty - lean.y) * k;
     // intro: the J drops into place, the C turns in, the swarm settles and dissolves into the solid

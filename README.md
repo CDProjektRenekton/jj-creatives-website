@@ -38,6 +38,12 @@ no framework and no npm dependencies — `node build.mjs` renders every page int
 
 Every scene has a still version for `prefers-reduced-motion`, and every page is complete without JavaScript.
 
+### Intro film and page backdrops
+
+- **Intro film (Home):** a 3D designer's studio at night (public/assets/js/gl/office.js), modelled after the Intro.png reference. The lamp flickers on, the camera crosses the room, arcs behind the designer and pushes into the monitor where the JC is open on the artboard; the logo flares and its sparks assemble the 3D mark, which pulls back into the gate. It plays once per browser session, can be skipped (button, Esc, scroll), and never plays under reduced motion.
+- **Page backdrops:** every inner page opens on its own 3D still (public/assets/img/pages/): gallery frames, a magnifier over the monogram's drawing, a film strip, coin stacks, quote marks, an open notebook, drafting tools, the studio, and a black envelope with a gold JC seal. They rack into focus on arrival and push in as you scroll.
+- **Between pages:** a black curtain with a gold leading edge closes and lifts on the next page.
+
 ## Editing content
 
 All words, prices and lists live in `src/data/`:

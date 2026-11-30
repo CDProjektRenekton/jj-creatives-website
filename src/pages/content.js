@@ -7,7 +7,7 @@ import { ctaBand, fmtDate } from './shared.js';
 /* ------------------------------------------------------------------ Journal */
 export function journalPage() {
   const body = `
-${titleCard({ crumb: 'Journal', title: 'Notes from|the edit', lede: 'Design breakdowns, guides and behind-the-scenes notes on logos, motion, photos, video and drones.' })}
+${titleCard({ backdrop: 'journal', crumb: 'Journal', title: 'Notes from|the edit', lede: 'Design breakdowns, guides and behind-the-scenes notes on logos, motion, photos, video and drones.' })}
 <section class="journal" data-scene="journal" data-flow>
   <div class="frame wrap">
     <ol class="journal-list">
@@ -72,7 +72,7 @@ ${ctaBand()}`;
 /* ------------------------------------------------------------------ Resources */
 export function resourcesPage() {
   const body = `
-${titleCard({ crumb: 'Resources', title: 'Free tools for|your brand', lede: 'Checklists, cheat sheets and templates to print or save as PDF. No sign-up needed.' })}
+${titleCard({ backdrop: 'resources', crumb: 'Resources', title: 'Free tools for|your brand', lede: 'Checklists, cheat sheets and templates to print or save as PDF. No sign-up needed.' })}
 <section class="resources" data-scene="resources" data-flow>
   <div class="frame wrap">
     <ul class="res-list">

@@ -31,7 +31,7 @@ export function start(ctx) {
   if (!ctx) return;
   flowTitles(ctx);
   ctx.reel.start();
-  if (!reduced) { createDust({ reel: ctx.reel }); revealMedia(); }
+  if (!reduced) { createDust({ reel: ctx.reel }); revealMedia(); parallaxMedia(ctx.reel); cardLight(); readProgress(ctx.reel); }
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash) requestAnimationFrame(() => jumpTo(ctx, hash, true));
 }
@@ -97,6 +97,24 @@ function chrome(reel, lenis) {
 
   // print buttons on resource pages
   document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()));
+
+  // the cut between pages: a black curtain with a gold leading edge closes, the next page opens behind it
+  const curtain = document.querySelector('.curtain');
+  if (curtain && !reduced) {
+    if (root.classList.contains('arriving')) requestAnimationFrame(() => requestAnimationFrame(() => { curtain.classList.add('lift'); root.classList.remove('arriving'); }));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search) || /\.(pdf|jpe?g|png|webp|zip|svg)$/i.test(url.pathname)) return;
+      e.preventDefault();
+      a.closest('dialog')?.close();
+      try { sessionStorage.setItem('jj-cut', '1'); } catch {}
+      curtain.classList.remove('lift'); void curtain.offsetWidth; curtain.classList.add('leave');
+      setTimeout(() => { location.href = url.href; }, 540);
+    });
+    addEventListener('pageshow', (e) => { if (e.persisted) { curtain.classList.remove('leave'); curtain.classList.add('lift'); } });
+  }
 }
 
 /* ---------- the gate: lines draw outwards from their corners ---------- */
@@ -124,7 +142,10 @@ export function titleScene(ctx, name = 'title') {
   if (!el) return;
   const fx = slit(el.querySelector('[data-slit]'));
   const extras = el.querySelectorAll('.crumb, .lede, .jump, .title-copy > .actions, .post-meta');
+  const plate = el.querySelector('.title-backdrop img, .cs-hero-cover .cover');
   reel.intro((tl) => {
+    // the backdrop comes into focus like a lens racking from soft to sharp, settling from a slight push
+    if (plate && !reel.reduced) tl.fromTo(plate, { scale: 1.18, filter: 'blur(14px) brightness(0.35)' }, { scale: 1.04, filter: 'blur(0px) brightness(1)', duration: 1.8, ease: 'inShot', clearProps: 'filter' }, 0);
     gateIntro(tl, el.querySelector('.gate'));
     fx.forEach((f, i) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 0.95, ease: 'outOfCut' }, 0.12 + i * 0.12));
     if (extras.length) tl.fromTo(extras, { opacity: 0 }, { opacity: 1, duration: 0.7, stagger: 0.07, ease: 'arrive' }, 0.4);
@@ -134,6 +155,8 @@ export function titleScene(ctx, name = 'title') {
     main.fromTo(q('.title-copy'), { scale: 1 }, { scale: 1.05, transformOrigin: '0% 100%' }, 0);
     const gate = q('.gate');
     if (gate.length) main.fromTo(gate, { scale: 1, opacity: 1 }, { scale: 1.06, opacity: 0.35 }, 0);
+    // and the camera keeps pushing into the backdrop as you scroll, drifting down a touch
+    if (plate) main.fromTo(plate, { scale: 1.04, yPercent: 0 }, { scale: 1.17, yPercent: 4, immediateRender: false }, 0);
   });
 }
 
@@ -167,8 +190,44 @@ function revealMedia() {
     if (!e.isIntersecting) return;
     const el = e.target; io.unobserve(el);
     gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'inShot', onComplete: () => { el.classList.remove('reveal-ready'); el.style.clipPath = ''; } });
-    const inner = el.matches('img') ? null : el.querySelector(':scope > svg, :scope > img');
-    if (inner) gsap.fromTo(inner, { scale: 1.16 }, { scale: 1, duration: 1.5, ease: 'inShot', clearProps: 'transform' });
   }), { rootMargin: '0px 0px -10% 0px' });
   els.forEach((el) => io.observe(el));
+}
+
+/** Pictures sit slightly larger than their frames and drift against the scroll: depth inside every frame. */
+function parallaxMedia(reel) {
+  const items = [...document.querySelectorAll('.cover > svg, .cover > img')];
+  if (!items.length || !('IntersectionObserver' in window)) return;
+  const live = new Set();
+  const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? live.add(e.target) : live.delete(e.target))), { rootMargin: '15% 0px' });
+  items.forEach((el) => io.observe(el));
+  reel.onFrame(() => {
+    const vh = innerHeight;
+    for (const el of live) {
+      const r = el.parentElement.getBoundingClientRect();
+      const k = (r.top + r.height / 2 - vh / 2) / vh;
+      el.style.transform = `translate3d(0, ${(k * -6).toFixed(2)}%, 0) scale(1.12)`;
+    }
+  });
+}
+
+/** A soft pool of gold light follows a fine pointer across cards. */
+function cardLight() {
+  if (!finePointer) return;
+  document.querySelectorAll('.pack, .res a, .lead-magnet, .review-ask, .quote, .journal-item a, .contact-block').forEach((el) => {
+    el.classList.add('lit');
+    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`); });
+  });
+}
+
+/** A gold rule across the top of an article shows how far through it you are. */
+function readProgress(reel) {
+  const article = document.querySelector('.page-post .post');
+  if (!article) return;
+  const bar = document.createElement('div'); bar.className = 'read-progress'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar);
+  reel.onFrame(() => {
+    const r = article.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.35 - r.top) / Math.max(1, r.height - innerHeight * 0.5)));
+    bar.style.setProperty('--p', p.toFixed(4));
+  });
 }

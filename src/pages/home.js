@@ -13,6 +13,13 @@ export function home() {
   const [lead, ...rest] = featured;
 
   const body = `
+<div class="film" data-film hidden role="region" aria-label="Intro film: a designer's studio at night">
+  <canvas class="film-gl" aria-hidden="true"></canvas>
+  <div class="film-bars" aria-hidden="true"></div>
+  <p class="film-credit" aria-hidden="true"><b>JJ Creatives</b><span>A design studio in the Philippines</span></p>
+  <div class="film-progress" aria-hidden="true"><i></i></div>
+  <button class="film-skip" type="button" data-film-skip>Skip intro</button>
+</div>
 <section class="hero" data-scene="hero" data-still="0.001" style="--length: 230">
   <div class="frame">
     <canvas class="hero-gl" aria-hidden="true"></canvas>

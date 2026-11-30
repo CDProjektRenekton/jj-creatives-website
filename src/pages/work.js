@@ -8,7 +8,7 @@ import { covers } from '../covers.js';
 export function workPage() {
   const used = categories.filter((c) => projects.some((p) => p.categories.includes(c)));
   const body = `
-${titleCard({ crumb: 'Work', title: 'Selected|work', lede: 'Identity, print, motion, film, photo and 3D. Pieces marked <em>Concept</em> are studio work made to show a service; the rest were made for JJ Creatives itself.' })}
+${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Identity, print, motion, film, photo and 3D. Pieces marked <em>Concept</em> are studio work made to show a service; the rest were made for JJ Creatives itself.' })}
 <section class="work" data-scene="work" data-flow>
   <div class="frame wrap">
     <div class="filters" role="group" aria-label="Filter work by discipline">
@@ -44,7 +44,7 @@ ${ctaBand('Want your project on this wall?')}`;
 
 export function caseStudiesPage() {
   const body = `
-${titleCard({ crumb: 'Case Studies', title: 'How the work|was made', lede: 'The brief, the research, the decisions and what was delivered, one project at a time.' })}
+${titleCard({ backdrop: 'cases', crumb: 'Case Studies', title: 'How the work|was made', lede: 'The brief, the research, the decisions and what was delivered, one project at a time.' })}
 <section class="cs-index" data-scene="cases" data-flow>
   <div class="frame wrap">
     <ol class="cs-list">

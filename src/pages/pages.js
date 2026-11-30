@@ -10,7 +10,7 @@ import { ctaBand } from './shared.js';
 /* ------------------------------------------------------------------ Process */
 export function processPage() {
   const body = `
-${titleCard({ crumb: 'Process', title: 'From first call|to final files', lede: 'Six stages, the same for a single logo or a full launch film. You always know what happens next and what it costs.' })}
+${titleCard({ backdrop: 'process', crumb: 'Process', title: 'From first call|to final files', lede: 'Six stages, the same for a single logo or a full launch film. You always know what happens next and what it costs.' })}
 <section class="strip-scene" data-scene="strip" data-still="0" style="--length: 420">
   <div class="frame">
     <h2 class="sr-only">The six stages</h2>
@@ -51,7 +51,7 @@ ${ctaBand('Ready for step one?', 'The discovery call is free. Tell me what you a
 /* ------------------------------------------------------------------ Pricing */
 export function pricingPage() {
   const body = `
-${titleCard({ crumb: 'Pricing', title: 'Clear prices,|fixed quotes', lede: 'Three packages for the most common jobs, starting rates for every service, and a planner to estimate your own mix. Every quote is fixed before work begins.' })}
+${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: 'Clear prices,|fixed quotes', lede: 'Three packages for the most common jobs, starting rates for every service, and a planner to estimate your own mix. Every quote is fixed before work begins.' })}
 <section class="packages" data-scene="packages" data-flow>
   <div class="frame wrap">
     <h2 class="sr-only">Packages</h2>
@@ -120,7 +120,7 @@ export function testimonialsPage() {
     <figcaption><b>${esc(t.name)}</b><span>${esc(t.role)}</span></figcaption>
   </figure>`;
   const body = `
-${titleCard({ crumb: 'Testimonials', title: 'In their|words', lede: 'What clients say after the files are delivered.' })}
+${titleCard({ backdrop: 'testimonials', crumb: 'Testimonials', title: 'In their|words', lede: 'What clients say after the files are delivered.' })}
 <section class="voices" data-scene="voices" data-flow>
   <div class="frame wrap">
     ${testimonials.some((t) => t.sample) ? '<p class="note">Reviews marked “Sample review” show how client feedback will appear here. They are placeholders, not real clients.</p>' : ''}
@@ -156,7 +156,7 @@ export function aboutPage() {
   ];
   const groups = [...new Set(services.map((s) => s.group))];
   const body = `
-${titleCard({ crumb: 'About', title: 'One studio,|nine crafts', lede: `JJ Creatives is the creative studio of ${site.owner}, based in the ${site.country}. It takes a brand from its first mark to the film that shows it off.` })}
+${titleCard({ backdrop: 'about', crumb: 'About', title: 'One studio,|nine crafts', lede: `JJ Creatives is the creative studio of ${site.owner}, based in the ${site.country}. It takes a brand from its first mark to the film that shows it off.` })}
 <section class="about-intro" data-scene="intro" data-flow>
   <div class="frame wrap">
     <div class="about-cols">
@@ -206,7 +206,7 @@ ${ctaBand()}`;
 export function contactPage() {
   const budgets = ['Under ₱5,000', '₱5,000 – ₱15,000', '₱15,000 – ₱30,000', '₱30,000 – ₱60,000', 'Over ₱60,000', 'Not sure yet'];
   const body = `
-${titleCard({ crumb: 'Contact', title: 'Start a|project', lede: 'Tell me what you are making. You will get a reply with questions, a plan and a fixed quote.' })}
+${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', lede: 'Tell me what you are making. You will get a reply with questions, a plan and a fixed quote.' })}
 <section class="contact" data-scene="contact" data-flow>
   <div class="frame wrap">
     <div class="contact-grid">

@@ -3,6 +3,7 @@
 // With WebGL the mark is live 3D (gl/hero.js); without it, the SVG mark performs the same move.
 import { boot, start, gateIntro, slit, readFill, reduced, finePointer, gsap } from '/assets/js/site.js';
 import { createHero3D } from '/assets/js/gl/hero.js';
+import { createOffice, FILM } from '/assets/js/gl/office.js';
 
 const ctx = boot();
 if (ctx) {
@@ -17,19 +18,58 @@ if (ctx) {
   try { gl = createHero3D({ canvas, anchor: mark, reduced, finePointer }); } catch (err) { console.warn('[hero] 3D unavailable:', err.message); }
   if (gl) hero.classList.add('gl-on'); else canvas.remove();
 
-  const pose = { a: 0, p: 0 };          // 3D: assembly and scroll
+  const pose = { a: 0, p: 0, pull: 0 }; // 3D: assembly, scroll, and the pull back from the film's close-up
   const fb = { s: 1, k: 0 };            // SVG fallback: scale, and how far the C's opening has been pulled to centre
 
+  /* The intro film: once per browser session, on the first visit to Home, never under reduced motion or a #link.
+     The designer's studio plays, the camera pushes into the monitor, the logo flares; the overlay lifts on the
+     gold sparks that assemble the 3D mark at centre, which then pulls back up into the gate. */
+  const root = document.documentElement;
+  const filmEl = document.querySelector('[data-film]');
+  let seen = true; try { seen = !!sessionStorage.getItem('jj-film'); } catch {}
+  let office = null;
+  if (gl && filmEl && !reduced && !seen && !location.hash) {
+    filmEl.hidden = false; root.classList.add('film-on');
+    try { office = await createOffice({ canvas: filmEl.querySelector('canvas'), small: innerWidth < 860 }); } catch (err) { console.warn('[film] skipped:', err.message); }
+    if (office) { try { sessionStorage.setItem('jj-film', '1'); } catch {} ctx.lenis?.stop(); }
+  }
+  if (!office) { filmEl?.remove(); root.classList.remove('film-on'); }
+  const film = { t: 0 };
+  const H = office ? FILM.length - 0.35 : 0; // where the hero's own opening begins
+  let filmDone = !office;
+  const endFilm = () => {
+    if (filmDone) return; filmDone = true;
+    office.dispose(); filmEl.remove(); root.classList.remove('film-on'); ctx.lenis?.start();
+    removeEventListener('keydown', onKey); removeEventListener('wheel', onSkip); removeEventListener('touchmove', onSkip);
+  };
+  const skip = () => { const tl = reel.introTimeline; if (!filmDone && tl && tl.time() < FILM.flash) tl.time(FILM.flash); };
+  const onSkip = () => skip();
+  const onKey = (e) => { if (['Escape', 'Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); skip(); } };
+  if (office) {
+    filmEl.querySelector('[data-film-skip]').addEventListener('click', skip);
+    addEventListener('keydown', onKey); addEventListener('wheel', onSkip, { passive: true }); addEventListener('touchmove', onSkip, { passive: true });
+  }
+
   reel.intro((tl) => {
-    gateIntro(tl, hero.querySelector('.gate'), 0.05);
-    if (gl) tl.fromTo(pose, { a: 0 }, { a: 1, duration: 1.35, ease: 'none' }, 0);
+    if (office) {
+      tl.fromTo(film, { t: 0 }, { t: FILM.length, duration: FILM.length, ease: 'none' }, 0)
+        .fromTo(filmEl, { '--prog': 0 }, { '--prog': 1, duration: FILM.length, ease: 'none' }, 0)
+        .fromTo(filmEl.querySelector('.film-credit'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.9, ease: 'arrive' }, 1.7)
+        .to(filmEl.querySelector('.film-credit'), { opacity: 0, duration: 0.6, ease: 'leave' }, 4.1)
+        .fromTo(filmEl, { '--bars': innerWidth < innerHeight ? 0.055 : 0.11 }, { '--bars': 0, duration: 0.8, ease: 'intoCut' }, FILM.flash - 0.2)
+        .to(filmEl, { opacity: 0, duration: 0.75, ease: 'power1.inOut', onComplete: endFilm }, FILM.length - 0.05)
+        .fromTo(pose, { pull: 1 }, { pull: 0, duration: 1.5, ease: 'inShot' }, H + 1.25);
+    }
+    gateIntro(tl, hero.querySelector('.gate'), H + (office ? 1.3 : 0.05));
+    if (gl) tl.fromTo(pose, { a: 0 }, { a: 1, duration: 1.35, ease: 'none' }, H);
     else {
       const j = mark.querySelector('.mono-j'), c = mark.querySelector('.mono-c');
       tl.fromTo(j, { y: -520, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'outOfCut' }, 0)
         .fromTo(c, { rotation: -200, scale: 0.5, opacity: 0, svgOrigin: '660.5 623.5' }, { rotation: 0, scale: 1, opacity: 1, duration: 0.95, ease: 'arrive', svgOrigin: '660.5 623.5' }, 0.12);
     }
-    titleFx.forEach((f, i) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 0.95, ease: 'outOfCut' }, 0.3 + i * 0.12));
-    tl.fromTo(hero.querySelectorAll('.hero-side, .hero-meta'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'arrive' }, 0.6);
+    const T = office ? H + 1.6 : 0;
+    titleFx.forEach((f, i) => tl.fromTo(f, { p: 0 }, { p: 1, duration: 0.95, ease: 'outOfCut' }, T + 0.3 + i * 0.12));
+    tl.fromTo(hero.querySelectorAll('.hero-side, .hero-meta'), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'arrive' }, T + 0.6);
   });
 
   // Scroll: copy and gate clear; the mark comes to the centre of the frame; then the dive through the C.
@@ -49,9 +89,10 @@ if (ctx) {
 
   if (gl) {
     reel.onFrame((f) => {
-      const live = reel.phase('hero') !== 'after';
+      if (!filmDone) office.frame(film.t, f.dt);
+      const live = reel.phase('hero') !== 'after' && (filmDone || film.t > FILM.flash);
       gl.enabled = live;
-      if (live) gl.frame(f.time, pose.a, pose.p, f.dt);
+      if (live) gl.frame(f.time, pose.a, pose.p, f.dt, pose.pull);
     });
   } else {
     // keep the mark's centre on the frame's centre while it grows; the last stretch pulls the C's opening to centre

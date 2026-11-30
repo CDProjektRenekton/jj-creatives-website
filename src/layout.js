@@ -134,11 +134,12 @@ export function page(o) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..800;1,100,400&family=Bebas+Neue&display=swap">
 <link rel="stylesheet" href="/assets/kit/reel.css">
 <link rel="stylesheet" href="/assets/css/main.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('jj-cut')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('arriving');sessionStorage.removeItem('jj-cut');setTimeout(function(){d.classList.remove('arriving')},2600)}}catch(e){}})(document.documentElement)</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 <script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld)}</script>
 </head>
 <body class="${o.bodyClass || ''}">
+<div class="curtain" aria-hidden="true"></div>
 ${header(o.path)}
 <main id="content" tabindex="-1">
 ${o.body}
@@ -153,10 +154,11 @@ ${footer()}
 }
 
 /** Standard opening shot for inner pages: the gate, a breadcrumb, a slit-scan display title, a lede. */
-export function titleCard({ crumb, title, lede, extra = '', cls = '', length = 135 }) {
+export function titleCard({ crumb, title, lede, extra = '', cls = '', length = 135, backdrop = '' }) {
   return `
 <section class="title-card ${cls}" data-scene="title" data-still="0.15" style="--length: ${length}">
   <div class="frame">
+    ${backdrop ? `<div class="title-backdrop" aria-hidden="true"><img src="/assets/img/pages/${backdrop}.webp" alt="" width="1920" height="1080" fetchpriority="high"></div>` : ''}
     ${gate()}
     <div class="title-copy">
       ${crumb ? `<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">${esc(crumb)}</span></nav>` : ''}
