@@ -13,7 +13,7 @@ export function home() {
   const [lead, ...rest] = featured;
 
   const body = `
-<section class="hero" data-scene="hero" data-still="0" style="--length: 230">
+<section class="hero" data-scene="hero" data-still="0.001" style="--length: 230">
   <div class="frame">
     <canvas class="hero-gl" aria-hidden="true"></canvas>
     ${gate('hero-gate')}

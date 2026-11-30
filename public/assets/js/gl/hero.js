@@ -20,6 +20,7 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
     { pos: [-6, 7, 6], size: [7, 5], intensity: 9, color: '#fff0d2' },
     { pos: [7, 3, -6], size: [2, 10], intensity: 16, color: '#ffdca0' },
     { pos: [0, -3, 9], size: [12, 2], intensity: 2.4, color: '#ffffff' },
+    { pos: [0, -7, 12], size: [14, 5], intensity: 6, color: '#ffe9c4' },   // seen in the face while the mark rests above the eye line
     { pos: [0.5, 10, 1.5], size: [5, 5], intensity: 5, color: '#fff3dc' },
     { pos: [3, 1, 8], size: [3, 3], intensity: 3, color: '#fff0d0' },
   ] });
@@ -37,7 +38,7 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
   body.add(j, cPivot); logo.add(body); scene.add(logo);
 
   /* particles that fly in and become the mark */
-  const rnd = seeded(11), N = small ? 1400 : 3000;
+  const rnd = seeded(11), N = small ? 2600 : 5200;
   const target = sampleMonogram(N, rnd, { height: HGT, depth: DEPTH });
   const start = new Float32Array(N * 3), seed = new Float32Array(N);
   for (let i = 0; i < N; i++) {
@@ -54,21 +55,22 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
     uniforms: { uA: { value: 1 }, uFade: { value: 0 }, uScale: { value: 900 }, uTime: { value: 0 } },
     vertexShader: /* glsl */ `attribute vec3 aTarget; attribute float aSeed; uniform float uA, uScale, uTime; varying float vMove; varying float vSeed;
       void main(){
-        float k = clamp(uA * 1.45 - aSeed * 0.45, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0);
+        float k = clamp((uA - aSeed * 0.25) / 0.45, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0);
         float sw = (1.0 - k) * (2.4 + aSeed * 2.0);
         vec3 s = position; float c = cos(sw), n = sin(sw); s.xz = mat2(c, -n, n, c) * s.xz;
         vec3 q = mix(s, aTarget, k);
         q += vec3(sin(uTime * 1.3 + aSeed * 40.0), cos(uTime * 1.1 + aSeed * 31.0), 0.0) * 0.006 * k;
         vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
         vMove = 1.0 - k; vSeed = aSeed;
-        gl_PointSize = (0.018 + vMove * 0.05) * uScale / -mv.z;
+        gl_PointSize = (0.07 + vMove * 0.025) * uScale / -mv.z;
       }`,
     fragmentShader: /* glsl */ `uniform float uFade; varying float vMove; varying float vSeed;
       void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d);
         vec3 col = mix(vec3(1.0, 0.84, 0.48), vec3(1.0, 0.96, 0.82), vSeed);
-        gl_FragColor = vec4(col * (1.2 + vMove), a * (1.0 - uFade) * (0.55 + vMove * 0.45)); }`,
+        gl_FragColor = vec4(col * (1.5 + vMove * 0.2), a * (1.0 - uFade) * (0.8 - vMove * 0.55)); }`,
   });
-  const swarm = new THREE.Points(pg, pm); swarm.frustumCulled = false; body.add(swarm);
+  pm.depthTest = false; // the sparks sit on the mark's surface and hand over to the metal; they must not be hidden by it
+  const swarm = new THREE.Points(pg, pm); swarm.frustumCulled = false; swarm.renderOrder = 10; body.add(swarm);
 
   /* embers: a deep field the camera travels through on the dive */
   const E = small ? 450 : 1100, ep = new Float32Array(E * 3), es = new Float32Array(E);
@@ -118,12 +120,11 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
     const k = 1 - Math.exp(-dt * 5);
     lean.x += (lean.tx - lean.x) * k; lean.y += (lean.ty - lean.y) * k;
     // intro: the J drops into place, the C turns in, the swarm settles and dissolves into the solid
-    const aj = outCubic(seg(a, 0.25, 0.85)), ac = outCubic(seg(a, 0.35, 0.95)), solid = seg(a, 0.55, 0.95);
+    const aj = outCubic(seg(a, 0.25, 0.85)), ac = outCubic(seg(a, 0.35, 0.95)), solid = seg(a, 0.66, 0.97);
     j.position.y = (1 - aj) * 0.9;
     cPivot.rotation.z = (1 - ac) * -2.2;
     matJ.opacity = matC.opacity = solid;
-    const opaque = solid >= 1; if (matJ.transparent === opaque) { matJ.transparent = matC.transparent = !opaque; matJ.needsUpdate = matC.needsUpdate = true; }
-    pm.uniforms.uA.value = a; pm.uniforms.uFade.value = seg(a, 0.78, 1); pm.uniforms.uTime.value = time;
+    pm.uniforms.uA.value = a; pm.uniforms.uFade.value = seg(a, 0.82, 1); pm.uniforms.uTime.value = time;
     swarm.visible = a < 1;
     em.uniforms.uTime.value = reduced ? 0 : time;
 
@@ -145,5 +146,9 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
     body.position.y = Math.sin(time * 0.5) * 0.02 * idle;
     stage.render(time, { force: true });
   }
+  // Warm up before the intro clock starts: compile every shader (mark, swarm, embers, bloom, grade) and
+  // upload the geometry now, so the first frames of the assembly are not lost to a long compile frame.
+  stage.renderer.compile(scene, stage.camera);
+  frame(0, 1, 0); frame(0, 0, 0);
   return { stage, frame, layout, set enabled(v) { stage.enabled = v; } };
 }

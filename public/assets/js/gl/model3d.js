@@ -21,13 +21,18 @@ export function createModel3D(container, { finePointer = false, reduced = false 
     { pos: [0, -3, 9], size: [12, 2], intensity: 2.4, color: '#ffffff' },
     { pos: [0.5, 10, 1.5], size: [5, 5], intensity: 5, color: '#fff3dc' },
     { pos: [3, 1, 8], size: [3, 3], intensity: 3, color: '#fff0d0' },
-  ] });
+    { pos: [-1, 2.5, 8], size: [8, 4], intensity: 7, color: '#fff3dc' },   // broad front box: gold needs something bright to reflect
+    { pos: [0, 6, -3], size: [8, 2], intensity: 8, color: '#ffe2ad' },
+    { pos: [7, 2, 5], size: [6, 7], intensity: 9, color: '#fff0d2' },    // wrap-around boxes: the model turns, so its faces
+    { pos: [-7, 2, 5], size: [6, 7], intensity: 7, color: '#ffe6b8' },   // reflect a bright surface at every angle
+  ], blur: 0.06 });
+  stage.look.exposure = 1.15;
   const hemi = new THREE.HemisphereLight('#fff1d6', '#1a120a', 1.2); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff3dc', 1.6); sun.position.set(-3, 5, 4); scene.add(sun);
 
   const g = monogramGeometry({ height: 2, depth: 0.5, bevel: 0.035, curveSegments: 32 });
   const model = new THREE.Group(); scene.add(model);
-  const goldM = gold(), clay = new THREE.MeshStandardMaterial({ color: '#9a7f57', roughness: 0.72, metalness: 0.05, flatShading: true });
+  const goldM = gold(), clay = new THREE.MeshStandardMaterial({ color: '#7a6446', roughness: 0.72, metalness: 0.05, flatShading: true });
   const mj = new THREE.Mesh(g.j, clay), mc = new THREE.Mesh(g.c, clay); model.add(mj, mc);
   const wireMat = new THREE.LineBasicMaterial({ color: '#e9c976', transparent: true, opacity: 0.85 });
   const wire = new THREE.Group(); wire.add(new THREE.LineSegments(new THREE.WireframeGeometry(g.j), wireMat), new THREE.LineSegments(new THREE.WireframeGeometry(g.c), wireMat)); model.add(wire);
