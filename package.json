@@ -1,0 +1,15 @@
+{
+  "name": "jj-creatives-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JJ Creatives — cinematic gold-and-black studio website. Static site, no runtime dependencies.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

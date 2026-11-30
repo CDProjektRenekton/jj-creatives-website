@@ -1,0 +1,122 @@
+import { page, gate, lines, esc } from '../layout.js';
+import { monogram } from '../monogram.js';
+import { site } from '../data/site.js';
+import { services } from '../data/services.js';
+import { projects } from '../data/projects.js';
+import { posts } from '../data/posts.js';
+import { packages, fmt } from '../data/pricing.js';
+import { steps } from '../data/process.js';
+import { coverHtml } from './shared.js';
+
+export function home() {
+  const featured = ['jc-monogram', 'services-pubmat', 'kapehan-roastery'].map((s) => projects.find((p) => p.slug === s));
+  const [lead, ...rest] = featured;
+
+  const body = `
+<section class="hero" data-scene="hero" data-still="0" style="--length: 230">
+  <div class="frame">
+    ${gate('hero-gate')}
+    <div class="hero-mark" data-hero-mark>${monogram({ id: 'herog' })}</div>
+    <div class="hero-copy">
+      <h1 class="display hero-title" data-slit>${lines('From logo sketch|to drone shot.')}</h1>
+      <div class="hero-side">
+        <p class="lede">JJ Creatives designs, animates, edits and films. Logos, vector art, photo work, video, 3D and aerial footage, made in one studio in the Philippines.</p>
+        <div class="actions"><a class="btn btn-gold" href="/contact/">Start a project</a><a class="link-arrow" href="/services/">Watch the services reel</a></div>
+      </div>
+    </div>
+    <p class="hero-meta" aria-label="Studio details"><span>Nine services</span><span>${site.tzLabel}</span><a href="viber://chat?number=${encodeURIComponent(site.phoneIntl)}">Viber ${site.phone}</a></p>
+  </div>
+</section>
+
+<section class="reel-rail" data-scene="rail" data-cut data-still="0.42" style="--cut: 40">
+  <div class="frame">
+    <div class="rail-ground" aria-hidden="true" data-marquee>LOGO · VECTOR · PHOTO · VIDEO · AERIAL · 3D · </div>
+    <div class="rail-head">
+      <h2 class="display-2">The services reel</h2>
+      <p>Nine services, from a logo’s first sketch to the view from a drone. Each one plays out in full on the Services page.</p>
+    </div>
+    <ol class="rail-track">
+      ${services.map((s, i) => `<li class="rail-card">
+        <a href="/services/#${s.slug}">
+          <span class="plate"><img src="/assets/img/services/${s.slug}.webp" alt="${esc(s.title)}: ${esc(s.line)}" width="628" height="1074" loading="${i < 3 ? 'eager' : 'lazy'}"></span>
+          <span class="rail-num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="rail-title">${s.title}</span>
+          <span class="rail-line">${s.line}</span>
+        </a>
+      </li>`).join('')}
+    </ol>
+  </div>
+</section>
+
+<section class="featured" data-scene="featured" data-flow>
+  <div class="frame wrap">
+    <div class="section-head">
+      <h2 class="display-2">Selected work</h2>
+      <a class="link-arrow" href="/work/">All work</a>
+    </div>
+    <div class="feature-grid">
+      <a class="feature feature-lead" href="/case-studies/${lead.caseStudy}/">
+        ${coverHtml(lead)}
+        <span class="feature-meta"><span class="feature-title">${lead.title}</span><span>${lead.summary}</span><span class="tag">Case study</span></span>
+      </a>
+      ${rest.map((p) => `<a class="feature" href="/case-studies/${p.caseStudy}/">
+        ${coverHtml(p)}
+        <span class="feature-meta"><span class="feature-title">${p.title}</span><span>${p.summary}</span><span class="tag">${p.concept ? 'Concept · ' : ''}Case study</span></span>
+      </a>`).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="statement" data-scene="statement" data-still="1" style="--length: 210">
+  <div class="frame wrap">
+    <p class="statement-text" data-readfill>A logo has to read at the size of a thumbnail. A cut has to land on the beat. A retouched photo has to look the way the day felt. Every job is held to that before it leaves the studio.</p>
+    <p class="statement-sign">${monogram({ id: 'signg' })}<span>Jaztin Junio, JJ Creatives</span></p>
+  </div>
+</section>
+
+<section class="process-teaser" data-scene="process" data-flow>
+  <div class="frame wrap">
+    <div class="section-head">
+      <h2 class="display-2">How a project moves</h2>
+      <a class="link-arrow" href="/process/">The full process</a>
+    </div>
+    <ol class="steps-line">
+      ${steps.map((s, i) => `<li><span class="step-n">${i + 1}</span><b>${s.title}</b><span>${s.when}</span></li>`).join('')}
+    </ol>
+  </div>
+</section>
+
+<section class="home-split" data-scene="journal" data-flow>
+  <div class="frame wrap">
+    <div class="split-a">
+      <h2 class="display-2">From the journal</h2>
+      <ul class="post-list">
+        ${posts.slice(0, 3).map((p) => `<li><a href="/journal/${p.slug}/"><b>${p.title}</b><span>${p.excerpt}</span></a></li>`).join('')}
+      </ul>
+      <a class="link-arrow" href="/journal/">Read the journal</a>
+    </div>
+    <aside class="split-b lead-magnet">
+      <h2>Free brand starter checklist</h2>
+      <p>Twenty-one things to have ready before you launch a page, a signboard or a product. Print it or save it as a PDF.</p>
+      <a class="btn btn-ghost" href="/resources/brand-starter-checklist/">Open the checklist</a>
+    </aside>
+  </div>
+</section>
+
+<section class="price-card" data-scene="price" data-hold style="--length: 130">
+  <div class="frame wrap">
+    <p class="price-from">Packages from <b>${fmt(packages[0].from)}</b></p>
+    <h2 class="display">${lines('Bring the idea.|Leave with the files.')}</h2>
+    <div class="actions"><a class="btn btn-gold" href="/contact/">Start a project</a><a class="link-arrow" href="/pricing/">See pricing</a></div>
+  </div>
+</section>`;
+
+  return page({
+    path: '/',
+    title: 'Home',
+    description: 'JJ Creatives designs, animates, edits and films: logo creation and animation, vector art, photo enhancement and montage, video editing, drone mastershots and 3D modelling in the Philippines.',
+    body,
+    script: 'home',
+    bodyClass: 'page-home',
+  });
+}
