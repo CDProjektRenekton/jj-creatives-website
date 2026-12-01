@@ -2,6 +2,7 @@
 // then rendered gold — the three viewport modes a modeller works through — on a turntable driven by scroll.
 import { createStage, THREE } from '/assets/kit/stage.js';
 import { monogramGeometry, gold } from './monogram3d.js';
+import { gpuTier } from './gpu.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
@@ -12,7 +13,8 @@ export function createModel3D(container, { finePointer = false, reduced = false 
   const canvas = document.createElement('canvas');
   canvas.className = 'm3d-gl'; canvas.setAttribute('aria-hidden', 'true');
   container.prepend(canvas);
-  const stage = createStage({ canvas, alpha: true, fov: 30, fitAspect: 0, bloom: false, shadows: false, msaa: 4, dprMax: 1.75, pointer: false });
+  const low = gpuTier() === 'low';
+  const stage = createStage({ canvas, alpha: true, fov: 30, fitAspect: 0, bloom: false, shadows: false, msaa: low ? 0 : 4, dprMax: low ? 1.25 : 1.75, pointer: false });
   if (!stage.ok) { canvas.remove(); return null; }
   const { scene, rig } = stage;
   stage.studio({ ambient: '#0e0b07', lights: [

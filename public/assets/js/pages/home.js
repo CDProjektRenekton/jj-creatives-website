@@ -21,6 +21,8 @@ if (ctx) {
   const titleFx = slit(hero.querySelector('[data-slit]'));
   const brandFx = slit(studio.querySelector('[data-slit]'));
 
+  // Paint first: the poster and the title card are on screen before any of the 3D is built.
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
   let gl = null;
   try { gl = createHero3D({ canvas, anchor: mark, reduced, finePointer }); } catch (err) { console.warn('[hero] 3D unavailable:', err.message); }
   if (gl) hero.classList.add('gl-on'); else canvas.remove();

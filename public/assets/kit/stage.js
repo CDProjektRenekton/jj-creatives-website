@@ -94,7 +94,7 @@ export function createStage(options = {}) {
     fov: 30, near: 0.1, far: 200,
     tone: 'aces',          // 'aces' filmic contrast · 'agx' holds saturated light · 'neutral' true product colour
     bloom: true, dof: false, shadows: true, msaa: 4,
-    dprMax: 2, fitAspect: 1.25, // below this aspect the lens widens so the horizontal framing survives portrait
+    dprMax: 2, dprMin: 1, fitAspect: 1.25, // below this aspect the lens widens so the horizontal framing survives portrait
     pointer: true,
     film: null,            // { width, height } → fixed-size deterministic output for video
     ...options,
@@ -277,7 +277,7 @@ export function createStage(options = {}) {
     if (ms > 24) slow++; else fast++;
     if (slow + fast < 90) return;
     if (slow > fast) {
-      if (quality.dpr > 1) { quality.dpr = Math.max(1, quality.dpr - 0.5); quality.tier = 'medium'; resize(); }
+      if (quality.dpr > o.dprMin) { quality.dpr = Math.max(o.dprMin, quality.dpr - 0.25); quality.tier = 'medium'; resize(); }
       else if (quality.bloom) { quality.bloom = false; quality.tier = 'low'; }
     }
     slow = fast = 0;
@@ -293,8 +293,11 @@ export function createStage(options = {}) {
     return s;
   };
 
-  /** Draw the frame for `time` (seconds). Returns false when nothing changed and the draw was skipped. */
-  function render(time = 0, { force = false } = {}) {
+  /**
+   * Draw the frame for `time` (seconds). Returns false when nothing changed and the draw was skipped.
+   * measure: false for frames drawn on a slower beat (an idle scene), so they don't count as slow frames.
+   */
+  function render(time = 0, { force = false, measure = true } = {}) {
     if (!enabled && !force) return false;
     const dt = Math.min(0.1, Math.max(0, time - lastT) || 1 / 60);
     lastT = time;
@@ -305,7 +308,7 @@ export function createStage(options = {}) {
     if (!force && !film && !dirty && !live && sig === lastSig) return false;
     lastSig = sig; dirty = false;
     composer.render(dt);
-    if (!film) adapt();
+    if (!film) { if (measure) adapt(); else lastStamp = performance.now(); }
     return true;
   }
 

@@ -6,8 +6,7 @@
 import { createStage, THREE, seeded } from '/assets/kit/stage.js';
 import { dust, noiseField, normalMap, roughnessMap, turned } from '/assets/kit/props.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { gpuTier } from './gpu.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { J, C, monogramGeometry } from './monogram3d.js';
@@ -232,7 +231,8 @@ function pieces(o) {
     return [sub, o.material[grp.materialIndex]];
   });
 }
-function batchStatic(scene, keep, live) {
+async function batchStatic(scene, keep, live) {
+  let slice = performance.now();
   scene.updateMatrixWorld(true);
   const buckets = new Map(), done = [];
   scene.traverse((o) => {
@@ -258,6 +258,7 @@ function batchStatic(scene, keep, live) {
     const merged = mergeGeometries(indexed ? geos : geos.map((g) => (g.index ? g.toNonIndexed() : g)), false);
     if (!merged) continue;
     const x = new THREE.Mesh(merged, m); x.castShadow = cast; x.receiveShadow = receive; x.matrixAutoUpdate = false; scene.add(x);
+    if (performance.now() - slice > 30) { await new Promise((r) => setTimeout(r, 0)); slice = performance.now(); }
   }
 }
 
@@ -284,13 +285,17 @@ const DeskReflect = {
 
 export async function createOffice({ canvas, small = false, hd = false }) {
   if (document.fonts?.load) await Promise.race([Promise.all([document.fonts.load('600 60px Archivo'), document.fonts.load('500 40px Archivo'), document.fonts.load('400 40px "Bebas Neue"')]), new Promise((r) => setTimeout(r, 1200))]).catch(() => {});
-  const rich = !small; // the desktop build adds area lights, ambient occlusion, depth of field and desk reflections
-  const stage = createStage({ canvas, background: '#050404', fov: 36, bloom: true, dof: rich, shadows: true, msaa: small ? 2 : 4, dprMax: hd ? 1 : small ? 1.6 : 1.5, pointer: false });
+  // the room is built in slices of ~30 ms, so scrolling and the intro stay smooth while it's made
+  await new Promise((r) => setTimeout(r, 0)); // let the hero's setup finish its frame first
+  let slice = performance.now();
+  const breathe = async () => { if (performance.now() - slice > 30) { await new Promise((r) => setTimeout(r, 0)); slice = performance.now(); } };
+  const low = gpuTier() === 'low';
+  const rich = !small && !low; // discrete desktop GPUs add the desk reflections (dropped again if the GPU turns out slow)
+  const stage = createStage({ canvas, background: '#050404', fov: 36, bloom: true, dof: false, shadows: true, msaa: hd ? 4 : low ? 0 : 2, dprMax: hd ? 1 : small ? 1.25 : low ? 1 : 1.25, dprMin: 0.75, pointer: false });
   if (!stage.ok) return null;
   const { scene, rig, look, renderer, composer, camera } = stage;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false; // the lights never move: shadows are redrawn now and then, for the breathing and the mouse
-  if (rich) RectAreaLightUniformsLib.init();
+  renderer.shadowMap.autoUpdate = false; // nothing that casts a shadow ever moves: the shadow maps are drawn once
   stage.studio({ ambient: '#070605', intensity: 0.4, lights: [
     { pos: [-4, 5, 4], size: [5, 4], intensity: 5, color: '#ffe3b5' },
     { pos: [4, 3, -4], size: [2, 8], intensity: 8, color: '#ffd596' },
@@ -323,16 +328,20 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   [[1.25, 0.12, 0.05], [1.42, 0.09, 0.07], [1.56, 0.14, 0.04]].forEach(([x, w, h]) => scene.add(at(rbox(w, h, 0.09, M.brushed(), 0.004), x, 0.92 + h / 2, -2.15)));
   for (let k = 0; k < 3; k++) { const b = book(0.26 - k * 0.02, 0.03, 0.2, '', '#141414'); b.position.set(1.78, 0.935 + k * 0.03, -2.16); b.rotation.y = (rnd() - 0.5) * 0.3; scene.add(b); }
 
+  await breathe();
   /* ---------- shelves at the left: black boards, gold edges, warm LED strips underneath ---------- */
   const shelf = { x0: -1.78, x1: -0.44, z: -2.24 }, sw = shelf.x1 - shelf.x0, scx = (shelf.x0 + shelf.x1) / 2;
   const boardM = M.lacquer({ color: '#0d0c0b', roughness: 0.42 });
-  const shelves = [1.5, 1.98, 2.46];
+  const shelves = [1.5, 1.98, 2.46], cards = [];
+  // the LED strips' wash on the wall below each shelf, painted rather than computed: bright under the strip, fading down
+  const ledGlow = paint(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(0.12, 'rgba(255,255,255,0.45)'); g.addColorStop(0.5, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const s = x.createLinearGradient(0, 0, w, 0); s.addColorStop(0, 'rgba(0,0,0,0.6)'); s.addColorStop(0.12, 'rgba(0,0,0,0)'); s.addColorStop(0.88, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,0.6)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = s; x.fillRect(0, 0, w, h); });
+  { const pl = L(new THREE.PointLight('#ffc070', 0, 2.2, 2), 1.5); pl.position.set(scx, 2.0, shelf.z + 0.4); }
   shelves.forEach((y, si) => {
     scene.add(at(rbox(sw, 0.035, 0.3, boardM, 0.005), scx, y, shelf.z));
     scene.add(at(box(sw, 0.006, 0.004, M.gold()), scx, y + 0.0, shelf.z + 0.152));
     const strip = at(box(sw - 0.06, 0.006, 0.012, M.glow('#ffc66e', 0)), scx, y - 0.021, shelf.z + 0.11); strip.castShadow = false; glows.push([strip.material, 5]); scene.add(strip);
-    if (rich) { const ra = new THREE.RectAreaLight('#ffbf66', 0, sw - 0.06, 0.03); ra.position.set(scx, y - 0.024, shelf.z + 0.1); ra.lookAt(scx, y - 1, shelf.z + 0.16); L(ra, 26); }
-    else { const pl = L(new THREE.PointLight('#ffc874', 0, 1.6, 2), 1.6); pl.position.set(scx, y - 0.1, shelf.z + 0.2); }
+    const card = mesh(new THREE.PlaneGeometry(sw - 0.04, 0.44), new THREE.MeshBasicMaterial({ map: ledGlow, color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), { cast: false, receive: false });
+    card.position.set(scx, y - 0.24, -2.392); cards.push(card.material); scene.add(card);
     let x = shelf.x0 + 0.04;
     while (x < shelf.x1 - 0.05) {
       if (si === 0 && x > shelf.x0 + 0.2 && x < shelf.x0 + 0.45) { const f = figurine(); f.position.set(shelf.x0 + 0.34, y + 0.018, shelf.z); f.rotation.y = 0.35; f.scale.setScalar(1.05); scene.add(f); x = shelf.x0 + 0.5; continue; }
@@ -348,6 +357,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   });
   scene.add(at(box(0.012, 1.3, 0.3, M.gold()), shelf.x0 - 0.006, 1.95, shelf.z), at(box(0.012, 1.3, 0.3, M.gold()), shelf.x1 + 0.006, 1.95, shelf.z));
 
+  await breathe();
   /* ---------- the wall: three gold-framed artworks, the typography poster, the mood board ---------- */
   [[tex.goodDesign(), -0.19, 2.05, 0.46, 0.77], [tex.arches(), 0.32, 2.05, 0.46, 0.77], [tex.moon(), 0.85, 2.05, 0.46, 0.77], [tex.star(), 1.45, 2.16, 0.56, 0.75]].forEach(([t, x, y, w, h]) => {
     const p = poster(t, w, h); p.position.set(x, y, -2.37); scene.add(p);
@@ -362,6 +372,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   });
   board.position.set(1.47, 1.45, -2.36); scene.add(board);
 
+  await breathe();
   /* ---------- the desk: polished black with controlled reflections, black panel ends, a gold inlay ---------- */
   const deskD = 1.32, deskZ = -0.67;
   const deskM = new THREE.MeshPhysicalMaterial({ color: '#080807', roughness: 0.2, roughnessMap: roughnessMap(noiseField(256, 27, { octaves: 4, scale: 6 }), 0.55, 1), metalness: 0.1, clearcoat: 0.7, clearcoatRoughness: 0.12 });
@@ -372,7 +383,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   scene.add(at(box(2.9, 0.004, 0.004, M.gold()), 0, 0.09, deskZ + deskD / 2 - 0.034));
   let reflector = null;
   if (rich) {
-    reflector = new Reflector(new THREE.PlaneGeometry(2.96, deskD - 0.04), { shader: DeskReflect, textureWidth: hd ? 2048 : 768, textureHeight: hd ? 1152 : 432, clipBias: 0.0005, multisample: 0 });
+    reflector = new Reflector(new THREE.PlaneGeometry(2.96, deskD - 0.04), { shader: DeskReflect, textureWidth: hd ? 2048 : 640, textureHeight: hd ? 1152 : 360, clipBias: 0.0005, multisample: 0 });
     Object.assign(reflector.material, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     reflector.rotation.x = -Math.PI / 2; reflector.position.set(0, top + 0.0006, deskZ); reflector.renderOrder = 1; scene.add(reflector);
   }
@@ -386,6 +397,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const skull = await createSkull(new THREE.MeshPhysicalMaterial({ color: '#f3c87e', metalness: 1, roughness: 0.22, envMapIntensity: 1.5 }), { resolution: hd ? 144 : small ? 84 : 112, size: 0.13 });
   skull.position.set(-0.66, top + 0.1 - skull.userData.base, -0.86); skull.rotation.y = 0.7; scene.add(skull);
 
+  await breathe();
   /* ---------- the monitor: a large black widescreen, turned toward the chair, on a slab stand ---------- */
   const mon = new THREE.Group(), alu = M.satin('#151417'), MW = 0.74, MH = 0.43, MY = 0.14 + MH / 2;
   mon.add(at(rbox(MW, MH, 0.016, M.satin('#0a0a0b'), 0.006, 5), 0, MY, 0));                                 // the bezel and panel
@@ -413,6 +425,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   cursor.quaternion.copy(screen.getWorldQuaternion(new THREE.Quaternion()));
   cursor.position.copy(S).addScaledVector(side, 0.12).add(V(0, 0.04, 0)).addScaledVector(N, 0.001);
 
+  await breathe();
   /* ---------- keyboard, mouse, the pen tablet in front, the tablet on its stand at the right ---------- */
   const kb = new THREE.Group(), keyM = M.satin('#0e0d0f');
   kb.add(at(rbox(0.43, 0.011, 0.135, M.satin('#111013'), 0.004, 4), 0, 0.0055, 0));
@@ -440,6 +453,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   tab.add(rod(V(-0.11, 0.0, -0.1), V(-0.11, 0.12, -0.012), 0.005, M.gold()), rod(V(0.11, 0.0, -0.1), V(0.11, 0.12, -0.012), 0.005, M.gold()), at(rbox(0.28, 0.008, 0.12, M.gold(), 0.003), 0, 0.004, -0.06), at(rbox(0.3, 0.012, 0.03, M.lacquer(), 0.004), 0, 0.03, 0.012));
   tab.rotation.set(-0.36, -0.5, 0, 'YXZ'); tab.position.set(0.7, top, -0.37); scene.add(tab);
 
+  await breathe();
   /* ---------- the mug (gold pens and pencils in it), a gold block, a pen cup, the plant in its gold cube ---------- */
   const mug = new THREE.Group();
   mug.add(mesh(turned([[0, 0], [0.05, 0], [0.053, 0.006], [0.056, 0.115], [0.054, 0.122], [0.05, 0.12], [0.047, 0.012], [0, 0.012]], 96, { smooth: false }), M.lacquer({ side: THREE.DoubleSide, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 })));
@@ -462,6 +476,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   cup.position.set(0.98, top, -0.95); scene.add(cup);
   const deskPlant = broadPlant(rnd, { leaves: 14, height: 0.75, size: 0.34 }); deskPlant.position.set(1.02, top, -0.95); scene.add(deskPlant);
 
+  await breathe();
   /* ---------- the lamp: a turned base, a post, a boom, a black dome shade lit gold inside ---------- */
   const lamp = new THREE.Group(), lampM = M.lacquer();
   lamp.add(mesh(turned([[0, 0], [0.105, 0], [0.11, 0.008], [0.106, 0.022], [0.066, 0.03], [0.022, 0.034], [0, 0.034]], 72), lampM));
@@ -484,6 +499,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const motes = dust({ count: small ? 120 : 220, box: [1.6, 1.0, 1.2], center: [-0.4, 1.35, -1.0], size: 0.014, color: '#ffe0a8', opacity: 0.28, seed: 5 }); scene.add(motes.points);
   const roomDust = dust({ count: small ? 90 : 160, box: [4.2, 2.2, 2.6], center: [0, 1.6, -0.9], size: 0.012, color: '#ffe8bf', opacity: 0.12, seed: 8 }); scene.add(roomDust.points);
 
+  await breathe();
   /* ---------- the executive chair: high stitched back, gold piping, padded arms, gas lift, five-star base ---------- */
   const chair = new THREE.Group(), lea = M.leather();
   chair.add(at(rbox(0.58, 0.11, 0.54, lea, 0.05, 6), 0, 0.48, 0));
@@ -505,27 +521,13 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   /* ---------- a golden rim on the empty chair, a soft key across its back, a low fill that keeps the shadows readable ---------- */
   const rim = L(new THREE.SpotLight('#ffc77e', 0, 5, 0.5, 0.65, 1.5), 9); rim.position.set(0.85, 2.55, -2.2); rim.target.position.set(0.27, 1.0, -1.7); scene.add(rim.target);
   rim.castShadow = true; rim.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); rim.shadow.bias = -0.0004;
-  if (rich) { const ra = new THREE.RectAreaLight('#ffc57a', 0, 0.9, 0.5); ra.position.set(0.25, 1.65, -2.2); ra.lookAt(0.27, 1.0, -1.6); L(ra, 7); }
   const fill = L(new THREE.PointLight('#ffd9a6', 0, 3, 2), 0.7); fill.position.set(0.3, 1.25, 0.2);
   const key = L(new THREE.SpotLight('#ffc983', 0, 4, 0.32, 0.9, 1.5), 7); key.position.set(-0.75, 2.5, -0.55); key.target.position.set(0.27, 1.15, -1.78); scene.add(key.target);
 
+  await breathe();
   /* ---------- batch everything that never moves into a few dozen draw calls ---------- */
-  const live = new Set([screenM, emblemM, inner.material, bulb.material, cursor.material, ...glows.map(([m]) => m)]);
-  batchStatic(scene, new Set([cursor, skull, reflector].filter(Boolean)), live);
-
-  /* ---------- post: ambient occlusion on desktop, the depth of field kept subtle ---------- */
-  let gtao = null;
-  if (rich) {
-    const size = new THREE.Vector2(); renderer.getDrawingBufferSize(size);
-    gtao = new GTAOPass(scene, camera, size.x, size.y);
-    gtao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.6, thickness: 1.2, scale: 1.1, samples: 16 });
-    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-    gtao.blendIntensity = 0.9;
-    if (!hd) { const size0 = gtao.setSize.bind(gtao); gtao.setSize = (w, h) => size0(Math.round(w / 2), Math.round(h / 2)); } // occlusion at half resolution, blended up
-    const run = gtao.render.bind(gtao);
-    gtao.render = (...a) => { if (reflector) reflector.visible = false; run(...a); if (reflector) reflector.visible = true; };
-    composer.insertPass(gtao, 1);
-  }
+  const live = new Set([screenM, emblemM, inner.material, bulb.material, cursor.material, ...glows.map(([m]) => m), ...cards]);
+  await batchStatic(scene, new Set([cursor, skull, reflector].filter(Boolean)), live);
 
   /* ---------- camera path: the reference shot, past the skull, round the monitor's edge, into the screen ---------- */
   const rigAt = (p, l, fov) => Object.assign(rig, { x: p.x, y: p.y, z: p.z, lookX: l.x, lookY: l.y, lookZ: l.z, fov });
@@ -540,9 +542,14 @@ export async function createOffice({ canvas, small = false, hd = false }) {
    * lights: 0 → 1 as the room switches on (a time-based beat on page load), with one flicker on the way up.
    * clock: real seconds, for the ambient life (breathing, the mouse, dust) that continues while the camera holds.
    */
-  let frames = 0;
+  // Drawn only as fast as it needs to be: every frame while the camera or the lights move, a third of the frames
+  // while only the dust drifts. The shadow maps are drawn once.
+  let frames = 0, lastKey = '', idle = 0;
   function frame(t, { lights: power = 1, clock = t } = {}) {
-    if (frames++ % 20 === 0) renderer.shadowMap.needsUpdate = true;
+    const key = t.toFixed(4) + '|' + power.toFixed(3), still = key === lastKey; lastKey = key;
+    if (still && idle++ % 3 !== 0) return;
+    if (!still) idle = 0;
+    if (frames++ < 3) renderer.shadowMap.needsUpdate = true;
     const on = power;
     const flick = power > 0.18 && power < 0.3 ? 0.08 : 1;
     const k = on * flick;
@@ -550,20 +557,48 @@ export async function createOffice({ canvas, small = false, hd = false }) {
     inner.material.emissiveIntensity = 0.6 * k;
     scene.environmentIntensity = 0.04 + 0.22 * k;
     glows.forEach(([m, full]) => { m.emissiveIntensity = full * k; });
+    cards.forEach((m) => { m.opacity = 0.6 * k; });
     emblemM.emissiveIntensity = 0.55 * k;
     screenM.emissiveIntensity = 0.2 + 0.75 * on + 5.5 * seg(t, FILM.flash, FILM.length) ** 2;
     look.exposure = 0.6 + 0.45 * on + 0.9 * seg(t, FILM.flash + 0.3, FILM.length) ** 2;
     look.bloom = 0.18 + 1.6 * seg(t, FILM.flash, FILM.length) ** 2;
     const u = ease(clamp(t / FILM.length));
     rigAt(path.getPointAt(u), aims.getPointAt(u), (camera.aspect < 1 ? 29 : 36) - (camera.aspect < 1 ? 5 : 8) * seg(t, 5.2, FILM.length));
-    rig.breathe = 0.005; rig.focus = 0; rig.aperture = 0.0011 * (1 - seg(t, 6.2, FILM.length));
+    rig.breathe = 0.005;
     motes.tick(clock); roomDust.tick(clock);
-    stage.render(clock, { force: true });
+    stage.render(clock, { force: true, measure: !still });
   }
   // (into the composer's buffer, so the variants match: linear, no tone mapping, which the output pass applies)
   { const prev = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer);
     try { await (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))); } finally { renderer.setRenderTarget(prev); } }
-  frame(FILM.length * 0.6, { lights: 1 }); frame(FILM.length * 0.95, { lights: 1 });
+  // The first draw uploads every buffer and texture to the GPU, which would stall one frame for most of a second:
+  // instead, draw the room a few meshes at a time into a 1 × 1 target, between slices.
+  {
+    const parts = []; scene.traverse((o) => { if ((o.isMesh || o.isPoints) && o.visible) parts.push(o); });
+    const tiny = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }), prev = renderer.getRenderTarget(), culled = parts.map((o) => o.frustumCulled);
+    parts.forEach((o) => { o.visible = false; o.frustumCulled = false; });
+    renderer.shadowMap.needsUpdate = false;
+    const size = (o) => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position?.count || 0) * (o.isInstancedMesh ? 1 : 1);
+    for (let i = 0; i < parts.length;) {
+      const chunk = []; let load = 0;
+      while (i < parts.length && (load < 240000 || !chunk.length)) { load += size(parts[i]); chunk.push(parts[i++]); } // ~80k triangles a slice
+      chunk.forEach((o) => (o.visible = true));
+      renderer.setRenderTarget(tiny); renderer.render(scene, camera); renderer.setRenderTarget(prev);
+      chunk.forEach((o) => (o.visible = false));
+      slice = 0; await breathe();
+    }
+    parts.forEach((o, i) => { o.visible = true; o.frustumCulled = culled[i]; });
+    tiny.dispose();
+  }
+  frame(FILM.length * 0.6, { lights: 1 }); slice = 0; await breathe();
+  frame(FILM.length * 0.95, { lights: 1 }); slice = 0; await breathe();
+  // a quick check of this GPU: if the room costs too much, drop the desk reflections, then the resolution
+  if (!hd) {
+    const gl = renderer.getContext(), cost = () => { const ts = []; for (let i = 0; i < 5; i++) { const t0 = performance.now(); frame(0.5 + i * 0.01, { lights: 1 }); gl.finish(); ts.push(performance.now() - t0); } return ts.sort((a, b) => a - b)[2]; };
+    let ms = cost();
+    if (reflector && ms > 7) { reflector.removeFromParent(); reflector = null; ms = cost(); }
+    if (ms > 14 && stage.quality.dpr > 1) { stage.quality.dpr = 1; stage.resize(); }
+  }
   frame(0, { lights: 0 });
   return { frame, stage, set enabled(v) { stage.enabled = v; }, dispose: () => stage.dispose() };
 }

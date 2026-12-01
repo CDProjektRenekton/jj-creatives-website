@@ -3,6 +3,7 @@
 // Everything on screen is a pure function of (a = assembly 0–1, p = scroll 0–2, time, pointer).
 import { createStage, THREE, seeded } from '/assets/kit/stage.js';
 import { monogramGeometry, sampleMonogram, gold } from './monogram3d.js';
+import { gpuTier } from './gpu.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
@@ -13,7 +14,8 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 export function createHero3D({ canvas, anchor, reduced = false, finePointer = false }) {
   const small = innerWidth < 860;
-  const stage = createStage({ canvas, background: '#0b0a08', fov: 30, fitAspect: 0, bloom: true, shadows: false, msaa: small ? 0 : 4, dprMax: small ? 1.5 : 1.75, pointer: false });
+  const low = gpuTier() === 'low';
+  const stage = createStage({ canvas, background: '#0b0a08', fov: 30, fitAspect: 0, bloom: true, shadows: false, msaa: small || low ? 0 : 2, dprMax: small ? 1.25 : low ? 1 : 1.4, dprMin: 0.75, pointer: false });
   if (!stage.ok) return null;
   const { scene, rig, look } = stage;
   stage.studio({ ambient: '#0e0b07', lights: [
@@ -147,9 +149,15 @@ export function createHero3D({ canvas, anchor, reduced = false, finePointer = fa
     body.position.y = Math.sin(time * 0.5) * 0.02 * idle;
     stage.render(time, { force: true });
   }
-  // Warm up before the intro clock starts: compile every shader (mark, swarm, embers, bloom, grade) and
-  // upload the geometry now, so the first frames of the assembly are not lost to a long compile frame.
-  stage.renderer.compile(scene, stage.camera);
-  frame(0, 1, 0); frame(0, 0, 0);
-  return { stage, frame, layout, set enabled(v) { stage.enabled = v; } };
+  // Warm up in the background: compile every shader (mark, swarm, embers, bloom, grade) in parallel, into the
+  // composer's buffer so the variants match what is drawn, then draw two frames to upload the geometry. The hero
+  // sits below the studio, so this is done long before its first frame is needed.
+  const ready = (async () => {
+    const r = stage.renderer, prev = r.getRenderTarget();
+    r.setRenderTarget(stage.composer.readBuffer);
+    try { await (r.compileAsync ? r.compileAsync(scene, stage.camera) : Promise.resolve(r.compile(scene, stage.camera))); } finally { r.setRenderTarget(prev); }
+    await new Promise((res) => setTimeout(res, 0));
+    frame(0, 1, 0); frame(0, 0, 0);
+  })();
+  return { stage, frame, layout, ready, set enabled(v) { stage.enabled = v; } };
 }
