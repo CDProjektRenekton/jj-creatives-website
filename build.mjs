@@ -1,6 +1,7 @@
 // Static build: renders every page from src/ into dist/, copies public/, writes sitemap and robots.
 // No dependencies — `node build.mjs`.
-import { rm, mkdir, cp, writeFile } from 'node:fs/promises';
+import { rm, mkdir, cp, writeFile, readdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { site } from './src/data/site.js';
 import { caseStudies } from './src/data/case-studies.js';
@@ -57,4 +58,25 @@ ${routes.map(([p]) => `  <url><loc>${site.url}${p}</loc><lastmod>${today}</lastm
 `);
 await emit('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 
-console.log(`Built ${routes.length + 1} pages into ${OUT}/ for ${site.url} in ${Date.now() - started} ms`);
+// Version every asset URL with a hash of this build's assets. Assets are cached for a week (vercel.json), so without
+// this a returning visitor would keep the old scripts and images; with it, any change gives every link a new URL.
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) out.push(...await walk(p)); else out.push(p); }
+  return out;
+}
+const files = (await walk(OUT)).sort();
+const hash = createHash('sha1');
+for (const f of files) if (/[\\/]assets[\\/]/.test(f)) hash.update(f).update(await readFile(f));
+const version = hash.digest('hex').slice(0, 10);
+const absolute = /(["'(`])(\/assets\/[^"'()`?#\s]+\.(?:js|css|webp|png|jpe?g|svg|woff2?|mp4|webm|json))(?=["')`])/g;
+const relative = /((?:\bfrom|\bimport\s*\(|new URL\()\s*["'])(\.{1,2}\/[^"'?#]+\.js)(?=["'])/g;
+for (const f of files) {
+  if (!/\.(html|css|js)$/.test(f)) continue;
+  const s = await readFile(f, 'utf8');
+  let t = s.replace(absolute, `$1$2?v=${version}`);
+  if (f.endsWith('.js')) t = t.replace(relative, `$1$2?v=${version}`);
+  if (t !== s) await writeFile(f, t);
+}
+
+console.log(`Built ${routes.length + 1} pages into ${OUT}/ for ${site.url} (assets v=${version}) in ${Date.now() - started} ms`);
