@@ -921,14 +921,12 @@ html.arriving .curtain { transform: none; }
 /* ================================================================== the studio: Home's first scene, scrubbed by scroll */
 .studio { --length: 560; }
 @media (max-width: 860px) { .studio { --length: 470; } }
-.studio .frame { background: #050403; --bars: .1; }
+.studio .frame { background: #050403; }
 .studio-poster, .studio-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .studio-poster img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
 .studio-gl { display: block; z-index: 0; }
 .studio.gl-on .studio-poster { visibility: hidden; }
-.studio-bars::before, .studio-bars::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; height: calc(var(--bars) * 100%); background: #000; }
-.studio-bars::before { top: 0; } .studio-bars::after { bottom: 0; }
-.studio-card { position: absolute; z-index: 2; left: calc(var(--gut) + 1vw); right: var(--gut); bottom: calc(var(--bars) * 100% + 5vh + var(--safe-bottom)); display: grid; gap: .7rem; justify-items: start; }
+.studio-card { position: absolute; z-index: 2; left: calc(var(--gut) + 1vw); right: var(--gut); bottom: calc(5vh + var(--safe-bottom)); display: grid; gap: .7rem; justify-items: start; }
 .studio-brand { font: 400 clamp(2.6rem, 6vw, 6.4rem)/.9 var(--f-display); letter-spacing: .14em; color: var(--gold); margin: 0; }
 .studio-brand .line > span { display: block; width: fit-content; }
 .studio-line { max-width: 44ch; color: var(--text); font-size: clamp(1rem, 1.3vw, 1.2rem); }
@@ -937,7 +935,7 @@ html.arriving .curtain { transform: none; }
 .cue-line { position: relative; width: 1px; height: 34px; overflow: hidden; background: rgb(255 255 255 / .12); }
 .cue-line::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--gold); animation: cue 2.2s var(--ease-out) infinite; }
 @keyframes cue { to { top: 110%; } }
-@media (max-width: 860px) { .studio .frame { --bars: .06; } .studio-poster img { object-position: 38% 50%; } }
+@media (max-width: 860px) { .studio-poster img { object-position: 38% 50%; } }
 @media (prefers-reduced-motion: reduce) { .cue-line::after { animation: none; top: 30%; } }
 
 /* ---------- the splash: Home's first paint, while the 3D studio is built behind it ----------

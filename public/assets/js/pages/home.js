@@ -62,13 +62,12 @@ if (ctx) {
     tl.fromTo(studio.querySelectorAll('.studio-line, .studio-cue'), { opacity: 0 }, { opacity: 1, duration: 0.8, stagger: 0.12, ease: 'arrive' }, 1.1);
   });
 
-  // The studio: the camera's whole path is the scroll. The title card clears on the first move; in the cut to
-  // the hero the logo on the monitor flares and the letterbox opens.
+  // The studio: the camera's whole path is the scroll. The title card clears on the first move; the camera comes to
+  // rest on the JC on the monitor exactly where the hero's 3D mark will form, and the logo flares into the cut.
   reel.scene('studio', ({ main, exit, q }) => {
     main.fromTo(shot, { t: 0 }, { t: FILM.flash }, 0)
       .fromTo(q('.studio-card'), { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: 30, duration: 0.08, ease: 'power1.in' }, 0.01);
-    exit.fromTo(shot, { t: FILM.flash }, { t: FILM.length }, 0)
-      .fromTo(studioFrame, { '--bars': innerWidth < 860 ? 0.06 : 0.1 }, { '--bars': 0, duration: 0.6 }, 0);
+    exit.fromTo(shot, { t: FILM.flash }, { t: FILM.length }, 0);
   });
 
   // The hero: arrives through the flare as sparks; the mark settles into the gate; title and copy land;

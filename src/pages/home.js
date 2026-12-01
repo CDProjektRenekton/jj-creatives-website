@@ -31,7 +31,6 @@ export function home() {
   <div class="frame">
     <div class="studio-poster" aria-hidden="true"><img src="/assets/img/pages/about.webp" alt="" width="1920" height="1080" fetchpriority="high"></div>
     <canvas class="studio-gl" aria-hidden="true"></canvas>
-    <div class="studio-bars" aria-hidden="true"></div>
     <div class="studio-card">
       <p class="studio-brand" data-slit><span class="line"><span>JJ Creatives</span></span></p>
       <p class="studio-line">A design studio in the Philippines: logos, motion, film, photo and 3D.</p>

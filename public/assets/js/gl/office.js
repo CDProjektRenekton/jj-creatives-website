@@ -533,9 +533,18 @@ export async function createOffice({ canvas, small = false, hd = false, progress
   /* ---------- camera path: the reference shot, past the skull, round the monitor's edge, into the screen ---------- */
   const rigAt = (p, l, fov) => Object.assign(rig, { x: p.x, y: p.y, z: p.z, lookX: l.x, lookY: l.y, lookZ: l.z, fov });
   const approach = N.clone().multiplyScalar(Math.cos(0.8)).addScaledVector(side, Math.sin(0.8)).normalize(); // from the monitor's far end
-  const at3 = (d, dir = N, up = 0.03) => S.clone().addScaledVector(dir, d).add(V(0, up, 0));
-  const path = new THREE.CatmullRomCurve3([V(0.16, 1.0, 0.75), V(-0.18, 1.07, 0.5), V(-1.02, 1.24, -0.08), V(-1.17, 1.33, -0.88), at3(0.62, approach, 0.05), at3(0.42), at3(0.3, N, 0.0)], false, 'centripetal');
-  const aims = new THREE.CatmullRomCurve3([V(0.16, 1.2, -1.2), V(-0.3, 1.13, -0.95), V(-0.64, 1.0, -0.86), V(-0.36, 1.16, -0.98), S.clone(), S.clone(), S.clone()], false, 'centripetal');
+  // The move ends square on the JC on the monitor, centred in the frame and half the frame's height (a third on
+  // a tall phone screen): exactly where, and as large as, the hero's 3D mark assembles after the cut (hero.js, pull 1).
+  // The JC is drawn on the screen texture (2400 × 1380) centred on the artboard at (1035, 720), 0.54 of its 991 px.
+  const SCR = { w: MW - 0.016, h: MH - 0.016 };
+  const JC = S.clone().addScaledVector(side, (1035 / 2400 - 0.5) * SCR.w).add(V(0, -(720 / 1380 - 0.5) * SCR.h, 0));
+  const JC_H = ((991 * 0.54) / 1380) * SCR.h;
+  const endFov = (a) => (a < 1 ? 24 : 28);                 // the lens at the end of the move
+  const endDistance = (a) => { const widen = a < 1.25 ? 1.25 / a : 1, half = Math.atan(Math.tan(THREE.MathUtils.degToRad(endFov(a)) / 2) * widen); return JC_H / ((a < 0.8 ? 0.34 : 0.5) * 1.04 * 2 * Math.tan(half)); }; // 1.04: the 3D mark's bevel and depth read a touch larger than the flat one
+  const D0 = endDistance(16 / 9);
+  const atJC = (d, dir = N, up = 0) => JC.clone().addScaledVector(dir, d).add(V(0, up, 0));
+  const path = new THREE.CatmullRomCurve3([V(0.16, 1.0, 0.75), V(-0.18, 1.07, 0.5), V(-1.02, 1.24, -0.08), V(-1.17, 1.33, -0.88), atJC(1.0, approach, 0.05), atJC(D0 + 0.22, N, 0.01), atJC(D0)], false, 'centripetal');
+  const aims = new THREE.CatmullRomCurve3([V(0.16, 1.2, -1.2), V(-0.3, 1.13, -0.95), V(-0.64, 1.0, -0.86), V(-0.36, 1.16, -0.98), JC.clone(), JC.clone(), JC.clone()], false, 'centripetal');
   const ease = (x) => x * x * (3 - 2 * x);
 
   /**
@@ -563,9 +572,11 @@ export async function createOffice({ canvas, small = false, hd = false, progress
     screenM.emissiveIntensity = 0.2 + 0.75 * on + 5.5 * seg(t, FILM.flash, FILM.length) ** 2;
     look.exposure = 0.6 + 0.45 * on + 0.9 * seg(t, FILM.flash + 0.3, FILM.length) ** 2;
     look.bloom = 0.18 + 1.6 * seg(t, FILM.flash, FILM.length) ** 2;
-    const u = ease(clamp(t / FILM.length));
-    rigAt(path.getPointAt(u), aims.getPointAt(u), (camera.aspect < 1 ? 29 : 36) - (camera.aspect < 1 ? 5 : 8) * seg(t, 5.2, FILM.length));
-    rig.breathe = 0.005;
+    // the camera arrives as the flare begins and holds still through it (no breathing), the JC dead centre
+    const u = ease(clamp(t / FILM.flash)), pos = path.getPointAt(u);
+    pos.addScaledVector(N, (endDistance(camera.aspect) - D0) * ease(seg(u, 0.8, 1)));   // the same framing on any screen shape
+    rigAt(pos, aims.getPointAt(u), (camera.aspect < 1 ? 29 : 36) - (camera.aspect < 1 ? 5 : 8) * seg(t, 5.2, FILM.flash));
+    rig.breathe = 0.005 * (1 - seg(t, FILM.flash - 0.7, FILM.flash - 0.1));
     motes.tick(clock); roomDust.tick(clock);
     stage.render(clock, { force: true, measure: !still });
   }
