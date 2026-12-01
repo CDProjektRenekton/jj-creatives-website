@@ -939,3 +939,36 @@ html.arriving .curtain { transform: none; }
 @keyframes cue { to { top: 110%; } }
 @media (max-width: 860px) { .studio .frame { --bars: .06; } .studio-poster img { object-position: 38% 50%; } }
 @media (prefers-reduced-motion: reduce) { .cue-line::after { animation: none; top: 30%; } }
+
+/* ---------- the splash: Home's first paint, while the 3D studio is built behind it ----------
+   Everything that moves here is a transform or an opacity, so it keeps moving on the compositor even while
+   the page's main thread is busy building the room. Without JS there is no splash. */
+.splash { display: none; position: fixed; inset: 0; z-index: 250; place-content: center; justify-items: center; gap: clamp(1.1rem, 2.6vh, 1.7rem);
+  background: radial-gradient(ellipse 60% 55% at 50% 46%, #17130c 0%, #0a0907 48%, #050404 100%); color: var(--gold);
+  animation: splash-failsafe 0s linear 20s forwards; }
+.js .splash { display: grid; }
+html:has(.splash:not(.out)) { overflow: hidden; }
+.splash-mark { position: relative; width: clamp(96px, 15vmin, 156px); aspect-ratio: 1028 / 991; animation: splash-rise 1.1s cubic-bezier(.16, 1, .3, 1) both; }
+.splash-logo { position: relative; display: block; width: 100%; height: 100%; }
+.splash-glow { position: absolute; inset: -70%; border-radius: 50%; background: radial-gradient(circle, rgb(233 201 118 / .2) 0%, rgb(233 201 118 / .06) 38%, transparent 66%); animation: splash-breathe 3.2s ease-in-out infinite; }
+.splash-sheen { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
+.splash-sheen::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: -70%; width: 55%; background: linear-gradient(100deg, transparent 0%, rgb(255 248 222 / .1) 30%, rgb(255 248 222 / .85) 50%, rgb(255 248 222 / .1) 70%, transparent 100%); animation: splash-sweep 2.6s cubic-bezier(.5, 0, .2, 1) .5s infinite; }
+.splash-name { margin: 0; font: 400 clamp(1rem, 2.1vmin, 1.4rem)/1 var(--f-display); letter-spacing: .55em; padding-left: .55em; color: var(--gold); animation: splash-fade .9s ease .25s both; }
+.splash-bar { position: relative; width: min(220px, 46vw); height: 1px; overflow: hidden; background: rgb(233 201 118 / .16); animation: splash-fade .9s ease .4s both; }
+.splash-bar i { position: absolute; inset: 0; background: var(--gold-line); transform-origin: 0 50%; transform: scaleX(var(--p, .04)); transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.splash-bar::after { content: ''; position: absolute; top: 0; bottom: 0; left: -30%; width: 30%; background: linear-gradient(90deg, transparent, rgb(255 246 214 / .9), transparent); animation: splash-run 1.6s linear infinite; }
+.splash-note { margin: 0; min-height: 1em; font: 600 .66rem/1 var(--f-text); font-variation-settings: 'wdth' 88; letter-spacing: .24em; text-transform: uppercase; color: var(--dim); animation: splash-fade .9s ease .55s both; }
+.splash.out { opacity: 0; visibility: hidden; transition: opacity .9s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .9s; }
+.splash.out .splash-mark { transform: scale(1.14); transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.splash.out .splash-bar i { transform: scaleX(1); }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+@keyframes splash-fade { from { opacity: 0; } }
+@keyframes splash-breathe { 0%, 100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes splash-sweep { 0% { transform: translateX(0); } 70%, 100% { transform: translateX(420%); } }
+@keyframes splash-run { to { transform: translateX(440%); } }
+@keyframes splash-failsafe { to { opacity: 0; visibility: hidden; } } /* if the page's script never arrives, the splash still leaves */
+@media (prefers-reduced-motion: reduce) {
+  .splash-mark, .splash-name, .splash-bar, .splash-note { animation: none; }
+  .splash-glow, .splash-sheen::before, .splash-bar::after { animation: none; }
+  .splash.out, .splash.out .splash-mark { transition-duration: .3s; }
+}

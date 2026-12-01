@@ -1,5 +1,5 @@
 import { page, gate, lines, esc } from '../layout.js';
-import { monogram } from '../monogram.js';
+import { monogram, monogramFile } from '../monogram.js';
 import { site } from '../data/site.js';
 import { services } from '../data/services.js';
 import { projects } from '../data/projects.js';
@@ -12,6 +12,20 @@ export function home() {
   const featured = ['jc-monogram', 'services-pubmat', 'kapehan-roastery'].map((s) => projects.find((p) => p.slug === s));
   const [lead, ...rest] = featured;
 
+  // the mark as a mask, for the sheen that sweeps across it
+  const markMask = `url("data:image/svg+xml,${encodeURIComponent(monogramFile({ pad: 0 }))}")`;
+  const splash = `
+<div class="splash" role="status" aria-label="Loading the studio" style="--mark: ${esc(markMask)}">
+  <div class="splash-mark" aria-hidden="true">
+    <span class="splash-glow"></span>
+    ${monogram({ id: 'splashg', cls: 'splash-logo' })}
+    <span class="splash-sheen"></span>
+  </div>
+  <p class="splash-name" aria-hidden="true">JJ Creatives</p>
+  <div class="splash-bar" aria-hidden="true"><i></i></div>
+  <p class="splash-note" aria-hidden="true">Setting the lights</p>
+</div>
+`;
   const body = `
 <section class="studio" data-scene="studio" data-still="0.2" aria-label="Inside the studio">
   <div class="frame">
@@ -129,6 +143,7 @@ export function home() {
     title: 'Home',
     description: 'JJ Creatives designs, animates, edits and films: logo creation and animation, vector art, photo enhancement and montage, video editing, drone mastershots and 3D modelling in the Philippines.',
     body,
+    before: splash,
     script: 'home',
     bodyClass: 'page-home',
   });

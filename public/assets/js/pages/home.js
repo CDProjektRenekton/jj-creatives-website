@@ -9,7 +9,25 @@ import { boot, start, gateIntro, slit, readFill, reduced, finePointer, gsap } fr
 import { createHero3D } from '/assets/js/gl/hero.js';
 import { createOffice, FILM } from '/assets/js/gl/office.js';
 
+// The splash (in the page's HTML) holds the screen while the studio is built; it reports real progress and lifts
+// as the room's lights come on. It also leaves on a timer, and CSS removes it if this script never runs.
+const splash = document.querySelector('.splash');
+const splashBar = splash?.querySelector('.splash-bar'), splashNote = splash?.querySelector('.splash-note');
+let splashP = 0.04;
+const splashProgress = (p, note) => {
+  if (!splash) return;
+  splashP = Math.max(splashP, Math.min(1, p)); splashBar?.style.setProperty('--p', splashP.toFixed(3));
+  if (note && splashNote && splashNote.textContent !== note) splashNote.textContent = note;
+};
+const splashOut = () => {
+  if (!splash || splash.classList.contains('out')) return;
+  splashProgress(1); splash.classList.add('out');
+  setTimeout(() => splash.remove(), 1300);
+};
+setTimeout(splashOut, 15000);
+
 const ctx = boot();
+if (!ctx) splashOut();
 if (ctx) {
   const { reel } = ctx;
   const studio = document.querySelector('[data-scene="studio"]');
@@ -26,9 +44,10 @@ if (ctx) {
   let gl = null;
   try { gl = createHero3D({ canvas, anchor: mark, reduced, finePointer }); } catch (err) { console.warn('[hero] 3D unavailable:', err.message); }
   if (gl) hero.classList.add('gl-on'); else canvas.remove();
+  splashProgress(0.1);
 
   let office = null;
-  if (gl) { try { office = await createOffice({ canvas: studio.querySelector('.studio-gl'), small: innerWidth < 860 }); } catch (err) { console.warn('[studio] 3D unavailable:', err.message); } }
+  if (gl) { try { office = await createOffice({ canvas: studio.querySelector('.studio-gl'), small: innerWidth < 860, progress: (p, note) => splashProgress(0.1 + p * 0.9, note) }); } catch (err) { console.warn('[studio] 3D unavailable:', err.message); } }
   if (office) studio.classList.add('gl-on'); else studio.querySelector('.studio-gl').remove();
 
   const shot = { t: 0, lights: reduced ? 1 : 0 }; // the studio: film time (scroll) and the room's lights (load)
@@ -143,5 +162,6 @@ if (ctx) {
     heroFrame.addEventListener('pointermove', (e) => { toX(30 + (e.clientX / innerWidth) * 40); toY(2 + (e.clientY / innerHeight) * 22); });
     heroFrame.addEventListener('pointerleave', () => { toX(50); toY(6); });
   }
+  splashOut();
   start(ctx);
 }

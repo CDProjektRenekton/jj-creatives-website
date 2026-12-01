@@ -98,6 +98,7 @@ function orgJsonLd() {
  * @param {string} o.body       page markup inside <main>
  * @param {string} o.script     page module under /assets/js/pages/
  * @param {string} [o.bodyClass]
+ * @param {string} [o.before]   markup placed before the masthead, outside <main> (a splash, for instance)
  * @param {object[]} [o.jsonLd] extra structured data
  * @param {string} [o.ogImage]
  * @param {string} [o.ogType]
@@ -140,7 +141,7 @@ export function page(o) {
 </head>
 <body class="${o.bodyClass || ''}">
 <div class="curtain" aria-hidden="true"></div>
-${header(o.path)}
+${o.before || ''}${header(o.path)}
 <main id="content" tabindex="-1">
 ${o.body}
 </main>

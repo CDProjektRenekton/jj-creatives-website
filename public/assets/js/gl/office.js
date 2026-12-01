@@ -283,7 +283,8 @@ const DeskReflect = {
     }`,
 };
 
-export async function createOffice({ canvas, small = false, hd = false }) {
+/** progress(fraction, note) reports how far the room is built (0 → 1), for the splash. */
+export async function createOffice({ canvas, small = false, hd = false, progress = () => {} }) {
   if (document.fonts?.load) await Promise.race([Promise.all([document.fonts.load('600 60px Archivo'), document.fonts.load('500 40px Archivo'), document.fonts.load('400 40px "Bebas Neue"')]), new Promise((r) => setTimeout(r, 1200))]).catch(() => {});
   // the room is built in slices of ~30 ms, so scrolling and the intro stay smooth while it's made
   await new Promise((r) => setTimeout(r, 0)); // let the hero's setup finish its frame first
@@ -328,7 +329,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   [[1.25, 0.12, 0.05], [1.42, 0.09, 0.07], [1.56, 0.14, 0.04]].forEach(([x, w, h]) => scene.add(at(rbox(w, h, 0.09, M.brushed(), 0.004), x, 0.92 + h / 2, -2.15)));
   for (let k = 0; k < 3; k++) { const b = book(0.26 - k * 0.02, 0.03, 0.2, '', '#141414'); b.position.set(1.78, 0.935 + k * 0.03, -2.16); b.rotation.y = (rnd() - 0.5) * 0.3; scene.add(b); }
 
-  await breathe();
+  progress(0.14, 'Setting the lights'); await breathe();
   /* ---------- shelves at the left: black boards, gold edges, warm LED strips underneath ---------- */
   const shelf = { x0: -1.78, x1: -0.44, z: -2.24 }, sw = shelf.x1 - shelf.x0, scx = (shelf.x0 + shelf.x1) / 2;
   const boardM = M.lacquer({ color: '#0d0c0b', roughness: 0.42 });
@@ -357,7 +358,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   });
   scene.add(at(box(0.012, 1.3, 0.3, M.gold()), shelf.x0 - 0.006, 1.95, shelf.z), at(box(0.012, 1.3, 0.3, M.gold()), shelf.x1 + 0.006, 1.95, shelf.z));
 
-  await breathe();
+  progress(0.22, 'Stocking the shelves'); await breathe();
   /* ---------- the wall: three gold-framed artworks, the typography poster, the mood board ---------- */
   [[tex.goodDesign(), -0.19, 2.05, 0.46, 0.77], [tex.arches(), 0.32, 2.05, 0.46, 0.77], [tex.moon(), 0.85, 2.05, 0.46, 0.77], [tex.star(), 1.45, 2.16, 0.56, 0.75]].forEach(([t, x, y, w, h]) => {
     const p = poster(t, w, h); p.position.set(x, y, -2.37); scene.add(p);
@@ -372,7 +373,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   });
   board.position.set(1.47, 1.45, -2.36); scene.add(board);
 
-  await breathe();
+  progress(0.28, 'Hanging the prints'); await breathe();
   /* ---------- the desk: polished black with controlled reflections, black panel ends, a gold inlay ---------- */
   const deskD = 1.32, deskZ = -0.67;
   const deskM = new THREE.MeshPhysicalMaterial({ color: '#080807', roughness: 0.2, roughnessMap: roughnessMap(noiseField(256, 27, { octaves: 4, scale: 6 }), 0.55, 1), metalness: 0.1, clearcoat: 0.7, clearcoatRoughness: 0.12 });
@@ -397,7 +398,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const skull = await createSkull(new THREE.MeshPhysicalMaterial({ color: '#f3c87e', metalness: 1, roughness: 0.22, envMapIntensity: 1.5 }), { resolution: hd ? 144 : small ? 84 : 112, size: 0.13 });
   skull.position.set(-0.66, top + 0.1 - skull.userData.base, -0.86); skull.rotation.y = 0.7; scene.add(skull);
 
-  await breathe();
+  progress(0.5, 'Casting the gold skull'); await breathe();
   /* ---------- the monitor: a large black widescreen, turned toward the chair, on a slab stand ---------- */
   const mon = new THREE.Group(), alu = M.satin('#151417'), MW = 0.74, MH = 0.43, MY = 0.14 + MH / 2;
   mon.add(at(rbox(MW, MH, 0.016, M.satin('#0a0a0b'), 0.006, 5), 0, MY, 0));                                 // the bezel and panel
@@ -453,7 +454,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   tab.add(rod(V(-0.11, 0.0, -0.1), V(-0.11, 0.12, -0.012), 0.005, M.gold()), rod(V(0.11, 0.0, -0.1), V(0.11, 0.12, -0.012), 0.005, M.gold()), at(rbox(0.28, 0.008, 0.12, M.gold(), 0.003), 0, 0.004, -0.06), at(rbox(0.3, 0.012, 0.03, M.lacquer(), 0.004), 0, 0.03, 0.012));
   tab.rotation.set(-0.36, -0.5, 0, 'YXZ'); tab.position.set(0.7, top, -0.37); scene.add(tab);
 
-  await breathe();
+  progress(0.56, 'Waking the monitor'); await breathe();
   /* ---------- the mug (gold pens and pencils in it), a gold block, a pen cup, the plant in its gold cube ---------- */
   const mug = new THREE.Group();
   mug.add(mesh(turned([[0, 0], [0.05, 0], [0.053, 0.006], [0.056, 0.115], [0.054, 0.122], [0.05, 0.12], [0.047, 0.012], [0, 0.012]], 96, { smooth: false }), M.lacquer({ side: THREE.DoubleSide, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 })));
@@ -476,7 +477,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   cup.position.set(0.98, top, -0.95); scene.add(cup);
   const deskPlant = broadPlant(rnd, { leaves: 14, height: 0.75, size: 0.34 }); deskPlant.position.set(1.02, top, -0.95); scene.add(deskPlant);
 
-  await breathe();
+  progress(0.6, 'Filling the pen cup'); await breathe();
   /* ---------- the lamp: a turned base, a post, a boom, a black dome shade lit gold inside ---------- */
   const lamp = new THREE.Group(), lampM = M.lacquer();
   lamp.add(mesh(turned([[0, 0], [0.105, 0], [0.11, 0.008], [0.106, 0.022], [0.066, 0.03], [0.022, 0.034], [0, 0.034]], 72), lampM));
@@ -499,7 +500,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const motes = dust({ count: small ? 120 : 220, box: [1.6, 1.0, 1.2], center: [-0.4, 1.35, -1.0], size: 0.014, color: '#ffe0a8', opacity: 0.28, seed: 5 }); scene.add(motes.points);
   const roomDust = dust({ count: small ? 90 : 160, box: [4.2, 2.2, 2.6], center: [0, 1.6, -0.9], size: 0.012, color: '#ffe8bf', opacity: 0.12, seed: 8 }); scene.add(roomDust.points);
 
-  await breathe();
+  progress(0.64, 'Warming the lamp'); await breathe();
   /* ---------- the executive chair: high stitched back, gold piping, padded arms, gas lift, five-star base ---------- */
   const chair = new THREE.Group(), lea = M.leather();
   chair.add(at(rbox(0.58, 0.11, 0.54, lea, 0.05, 6), 0, 0.48, 0));
@@ -524,7 +525,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
   const fill = L(new THREE.PointLight('#ffd9a6', 0, 3, 2), 0.7); fill.position.set(0.3, 1.25, 0.2);
   const key = L(new THREE.SpotLight('#ffc983', 0, 4, 0.32, 0.9, 1.5), 7); key.position.set(-0.75, 2.5, -0.55); key.target.position.set(0.27, 1.15, -1.78); scene.add(key.target);
 
-  await breathe();
+  progress(0.7, 'Pulling up the chair'); await breathe();
   /* ---------- batch everything that never moves into a few dozen draw calls ---------- */
   const live = new Set([screenM, emblemM, inner.material, bulb.material, cursor.material, ...glows.map(([m]) => m), ...cards]);
   await batchStatic(scene, new Set([cursor, skull, reflector].filter(Boolean)), live);
@@ -568,6 +569,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
     motes.tick(clock); roomDust.tick(clock);
     stage.render(clock, { force: true, measure: !still });
   }
+  progress(0.76, 'Polishing the gold');
   // (into the composer's buffer, so the variants match: linear, no tone mapping, which the output pass applies)
   { const prev = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer);
     try { await (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))); } finally { renderer.setRenderTarget(prev); } }
@@ -585,6 +587,7 @@ export async function createOffice({ canvas, small = false, hd = false }) {
       chunk.forEach((o) => (o.visible = true));
       renderer.setRenderTarget(tiny); renderer.render(scene, camera); renderer.setRenderTarget(prev);
       chunk.forEach((o) => (o.visible = false));
+      progress(0.84 + 0.13 * (i / parts.length), 'Dimming the room');
       slice = 0; await breathe();
     }
     parts.forEach((o, i) => { o.visible = true; o.frustumCulled = culled[i]; });
@@ -600,5 +603,6 @@ export async function createOffice({ canvas, small = false, hd = false }) {
     if (ms > 14 && stage.quality.dpr > 1) { stage.quality.dpr = 1; stage.resize(); }
   }
   frame(0, { lights: 0 });
+  progress(1, 'Lights on');
   return { frame, stage, set enabled(v) { stage.enabled = v; }, dispose: () => stage.dispose() };
 }
