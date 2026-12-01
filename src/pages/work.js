@@ -1,23 +1,33 @@
 import { page, titleCard, esc } from '../layout.js';
-import { projects, categories } from '../data/projects.js';
+import { projects } from '../data/projects.js';
+import { works } from '../data/portfolio.js';
 import { caseStudies } from '../data/case-studies.js';
 import { MONO, goldGradient } from '../monogram.js';
-import { coverHtml, ctaBand } from './shared.js';
+import { coverHtml, ctaBand, workCover, workData, workHref, workParts, workCredit } from './shared.js';
 import { covers } from '../covers.js';
 
-export function workPage() {
-  const used = categories.filter((c) => projects.some((p) => p.categories.includes(c)));
-  const body = `
-${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Identity, print, motion, film, photo and 3D. Pieces marked <em>Concept</em> are studio work made to show a service; the rest were made for JJ Creatives itself.' })}
-<section class="work" data-scene="work" data-flow>
-  <div class="frame wrap">
-    <div class="filters" role="group" aria-label="Filter work by discipline">
-      <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span>${projects.length}</span></button>
-      ${used.map((c) => `<button type="button" class="chip" data-filter="${c}" aria-pressed="false">${c} <span>${projects.filter((p) => p.categories.includes(c)).length}</span></button>`).join('')}
-    </div>
-    <p class="filter-status" role="status" aria-live="polite"></p>
-    <ul class="gallery" data-gallery>
-      ${projects.map((p) => `<li class="tile ${p.size ? `tile-${p.size}` : ''}" data-cats="${p.categories.join('|')}">
+// The gallery: the studio's real work first (featured pieces as full-width rows), then the studio's concept pieces.
+// Every tile opens the player in-page (public/assets/js/player.js); without JavaScript it opens where the work lives.
+const ORDER = ['Documentary & news', 'Brand films', 'Logo reveals', 'Commissions', 'Campus', 'Drawings', 'Graphic design'];
+
+function workTile(w) {
+  const parts = workParts(w), feature = w.featured;
+  return `<li class="tile${feature ? ' tile-feature' : ''}" data-cats="${esc(w.group)}${feature ? '|Featured' : ''}">
+        <a href="${esc(workHref(w))}" data-play="${w.slug}">
+          ${workCover(w)}
+          <span class="tile-meta">
+            ${feature ? `<span class="tile-kicker">${esc(w.group)}</span>` : ''}
+            <span class="tile-title">${esc(w.title)}</span>
+            <span class="tile-sub">${esc(feature ? workCredit(w) || w.group : [workCredit(w), w.group].filter(Boolean).join(' · '))}</span>
+            <span class="tile-sum">${esc(w.note)}</span>
+            <span class="tile-tags">${feature ? '<span class="tag tag-gold">Featured</span>' : ''}${parts ? `<span class="tag">${parts}</span>` : ''}</span>
+          </span>
+        </a>
+      </li>`;
+}
+
+function conceptTile(p) {
+  return `<li class="tile" data-cats="Concepts">
         <a href="${p.caseStudy ? `/case-studies/${p.caseStudy}/` : `/contact/?ref=${p.slug}`}" ${p.caseStudy ? '' : `aria-label="${esc(p.title)}: ask about a project like this"`}>
           ${coverHtml(p)}
           <span class="tile-meta">
@@ -27,15 +37,35 @@ ${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Id
             <span class="tile-tags">${p.concept ? '<span class="tag">Concept</span>' : ''}${p.caseStudy ? '<span class="tag tag-gold">Case study</span>' : '<span class="tag">Ask about this</span>'}</span>
           </span>
         </a>
-      </li>`).join('')}
+      </li>`;
+}
+
+export function workPage() {
+  const list = ORDER.flatMap((g) => works.filter((w) => w.group === g).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)));
+  const chip = (f, label, n) => `<button type="button" class="chip" data-filter="${esc(f)}" aria-pressed="${f === 'all'}">${esc(label)} <span>${n}</span></button>`;
+  const body = `
+${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Documentaries, brand films, logo reveals, event films, drawings and design, for The GUIDON, Rappler, Ateneo, Ondoggo and couples on their wedding day. Press any piece to play it here.' })}
+<section class="work" data-scene="work" data-flow>
+  <div class="frame wrap">
+    <div class="filters" role="group" aria-label="Filter the work">
+      ${chip('all', 'All', list.length + projects.length)}
+      ${chip('Featured', 'Featured', list.filter((w) => w.featured).length)}
+      ${ORDER.map((g) => chip(g, g, list.filter((w) => w.group === g).length)).join('')}
+      ${chip('Concepts', 'Concepts', projects.length)}
+    </div>
+    <p class="filter-status" role="status" aria-live="polite"></p>
+    <ul class="gallery" data-gallery>
+      ${list.map(workTile).join('')}
+      ${projects.map(conceptTile).join('')}
     </ul>
   </div>
 </section>
+${workData(list)}
 ${ctaBand('Want your project on this wall?')}`;
   return page({
     path: '/work/',
     title: 'Work',
-    description: 'Portfolio of JJ Creatives: branding, print, motion, video, aerial, photo, illustration and 3D work, filterable by discipline.',
+    description: 'The work of JJ Creatives: documentaries, brand films, logo reveals, wedding and event films, drawings, logos and graphic design. Play any piece on the page.',
     body,
     script: 'work',
     bodyClass: 'page-work',

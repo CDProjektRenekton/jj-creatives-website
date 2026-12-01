@@ -10,9 +10,9 @@ no framework and no npm dependencies — `node build.mjs` renders every page int
 
 | Page | Path | What it does |
 |---|---|---|
-| Home | `/` | Value proposition, the monogram lands in the pubmat's gold frame, the camera flies through the C into a rail of the nine services, featured work, process, journal, free checklist, CTAs |
+| Home | `/` | Value proposition, the monogram lands in the pubmat's gold frame, the camera flies through the C into a rail of the nine services, selected work (plays in-page), process, journal, free checklist, CTAs |
 | Services | `/services/` | The reel: nine pinned scenes, each performing its own craft as you scroll, then a full service sheet |
-| Work | `/work/` | Filterable portfolio (Branding, Print, Motion, Video, Aerial, Photo, Illustration, 3D, Digital) |
+| Work | `/work/` | The studio's real work from the JJC Portfolio (51 pieces: documentaries, brand films, logo reveals, commissions, campus films, drawings, graphic design), filterable, every piece playable in-page; the studio's concept pieces under Concepts |
 | Case Studies | `/case-studies/` + 3 pages | Brief, research, process, deliverables, results |
 | Process | `/process/` | Six stages on a scroll-driven film strip + FAQ |
 | Pricing | `/pricing/` | Packages, starting rates with a live estimate planner, how budgets work |
@@ -38,6 +38,12 @@ no framework and no npm dependencies — `node build.mjs` renders every page int
 
 Every scene has a still version for `prefers-reduced-motion`, and every page is complete without JavaScript.
 
+### The work and the player
+
+- **Work** lists every piece from `src/data/portfolio.js`. Featured pieces (`featured: true`) run the full width; every cover is 16:10, so rows stay even. Tall pieces (drawings, vertical videos) sit framed over a blurred copy of themselves, logos on their own colour. Where a film's first frame is black, the tile is a title card in the house style instead.
+- **The player** (public/assets/js/player.js): pressing a piece opens it in-page. The room goes dark, a gold line draws across the screen and opens into the picture, and the title rises into place, the same cut as the rest of the site. Films stream from Google Drive or YouTube; drawings and design open large. Episodes and interviews switch with the chips under the picture; Esc or a click in the dark closes it; the arrow keys step through the pieces on the page. `/work/?play=<slug>&part=<n>` opens a piece directly (shareable). Without JavaScript a tile opens the piece where it lives.
+- **Thumbnails** are in `public/assets/img/work/` (grid) and `public/assets/img/work/full/` (the large view of drawings and design). To add a piece: add it to `portfolio.js`, add a 16:10 webp named after its slug, and add its entry to `src/data/portfolio-media.json` (`cover: "img"` or `"card"`, and each part's aspect ratio).
+
 ### Intro film and page backdrops
 
 - **The studio (Home, first scene):** a designer's black-and-gold studio at night (public/assets/js/gl/office.js), built in real-time 3D to the "Mysterious Graphic Designer" brief and its reference image. The opening shot matches the reference: the monitor in the left foreground, the empty executive chair centred, the drawing tablet on the right, the four gold-spined books and the polished gold anatomical skull at the front left, the mug of gold pens, the gold-framed artworks, the "Good design, good mood" print and the mood board behind. The lamp switches the room on as the page loads; from then on the scroll is the camera: past the skull, round the monitor's edge, into the screen where the JC is open on the artboard, the camera coming to rest with the JC centred and framed exactly as the 3D mark that follows (so the cut lands on the same spot, at the same size, on any screen shape). The studio is full-screen under the menu bar. The logo flares, its sparks assemble the 3D mark, which settles into the gold gate under the headline. Scroll back up and it all plays in reverse, on every visit. "Skip the studio" jumps to the headline; under reduced motion the studio is a still.
@@ -57,7 +63,8 @@ All words, prices and lists live in `src/data/`:
 | `site.js` | Name, email, phone/Viber, country, time zone, **social links** |
 | `services.js` | The nine services (text from the pubmat), who each is for, deliverables |
 | `pricing.js` | Packages, starting rates, budget policies |
-| `projects.js` | Portfolio items and their filter categories |
+| `portfolio.js` | The real work: title, client, group, note, and where each part lives (Google Drive or YouTube) |
+| `projects.js` | The studio's concept pieces (shown under Concepts on Work) |
 | `case-studies.js` | Case study pages |
 | `testimonials.js` | Reviews |
 | `posts.js` | Journal articles |
@@ -70,7 +77,7 @@ Then run `node build.mjs`. Pushing to GitHub redeploys on Vercel.
 
 - **Prices and policies** in `src/data/pricing.js` are reasonable starting points, not the studio's own rate card.
 - **Testimonials** in `src/data/testimonials.js` are **samples** and show a visible "Sample review" tag. Replace with real client words (with permission) and delete `sample: true`.
-- **Portfolio**: items marked `concept: true` are studio concept pieces and are labelled "Concept". Add real client projects to `projects.js` (images go in `public/assets/img/work/`).
+- **Portfolio**: the notes in `src/data/portfolio.js` are short factual lines written from the titles; edit them to say more about each piece. The films play from Google Drive and YouTube, so each Drive file must stay shared as "Anyone with the link".
 - **About → Toolkit** (`src/pages/pages.js`, `toolkit`) lists typical software; edit to match what is actually used.
 - **Process durations** in `src/data/process.js` are typical, edit to suit.
 - **Social links** are empty in `src/data/site.js`; add Facebook/Instagram/etc. and they appear in the footer and contact page.
@@ -95,10 +102,10 @@ build.mjs              static renderer (pages, sitemap, robots, favicon)
 src/data/              content
 src/pages/             page templates
 src/crafts.js          markup for the nine service performances
-src/covers.js          SVG portfolio covers
+src/covers.js          SVG covers for the concept pieces
 src/monogram.js        the JC monogram rebuilt as vector geometry from Logo.jpg
 public/assets/css/     styles
-public/assets/js/      site wiring, crafts.js (performances), pages/*.js
+public/assets/js/      site wiring, crafts.js (performances), player.js (the in-page player), pages/*.js
 public/assets/kit/     Cinematic UI kit (reel, type-fx, ease, grade) — MIT
 public/assets/img/     service photos from the pubmat, share image, icons
 ```

@@ -1,5 +1,6 @@
-// Work: filter the gallery. Tiles that stay glide to their new places (FLIP, a settle curve); tiles that arrive fade up from the ground.
+// Work: filter the gallery; every piece plays in-page (player.js). Tiles that stay glide to their new places (FLIP, a settle curve); tiles that arrive fade up from the ground.
 import { boot, start, titleScene, gsap, reduced } from '/assets/js/site.js';
+import { initPlayer } from '/assets/js/player.js';
 
 const ctx = boot();
 if (ctx) titleScene(ctx);
@@ -13,7 +14,7 @@ function apply(filter, animate = true) {
   chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === filter)));
   let shown = 0;
   tiles.forEach((t) => { const on = filter === 'all' || t.dataset.cats.split('|').includes(filter); t.hidden = !on; if (on) shown++; });
-  status.textContent = filter === 'all' ? `Showing all ${shown} projects` : `Showing ${shown} of ${tiles.length} projects in ${filter}`;
+  status.textContent = filter === 'all' ? `Showing all ${shown} pieces` : `Showing ${shown} of ${tiles.length} pieces: ${filter}`;
   ctx?.reel.measure();
   if (!animate || reduced || !gsap) return;
   tiles.filter((t) => !t.hidden).forEach((t, i) => {
@@ -34,3 +35,4 @@ chips.forEach((c) => c.addEventListener('click', () => {
 const initial = new URL(location.href).searchParams.get('filter');
 if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial, false);
 start(ctx);
+initPlayer(ctx);

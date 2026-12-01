@@ -8,6 +8,7 @@
 import { boot, start, gateIntro, slit, readFill, reduced, finePointer, gsap } from '/assets/js/site.js';
 import { createHero3D } from '/assets/js/gl/hero.js';
 import { createOffice, FILM } from '/assets/js/gl/office.js';
+import { initPlayer } from '/assets/js/player.js';
 
 // The splash (in the page's HTML) holds the screen while the studio is built; it reports real progress and lifts
 // as the room's lights come on. It also leaves on a timer, and CSS removes it if this script never runs.
@@ -28,6 +29,7 @@ setTimeout(splashOut, 15000);
 
 const ctx = boot();
 if (!ctx) splashOut();
+initPlayer(ctx); // the selected work plays in-page
 if (ctx) {
   const { reel } = ctx;
   const studio = document.querySelector('[data-scene="studio"]');

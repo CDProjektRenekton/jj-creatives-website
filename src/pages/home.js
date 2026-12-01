@@ -2,14 +2,14 @@ import { page, gate, lines, esc } from '../layout.js';
 import { monogram, monogramFile } from '../monogram.js';
 import { site } from '../data/site.js';
 import { services } from '../data/services.js';
-import { projects } from '../data/projects.js';
 import { posts } from '../data/posts.js';
 import { packages, fmt } from '../data/pricing.js';
 import { steps } from '../data/process.js';
-import { coverHtml } from './shared.js';
+import { workCover, workData, workHref, workCredit } from './shared.js';
+import { works } from '../data/portfolio.js';
 
 export function home() {
-  const featured = ['jc-monogram', 'services-pubmat', 'kapehan-roastery'].map((s) => projects.find((p) => p.slug === s));
+  const featured = ['wps-documentary', 'foreword-2025', 'ondoggo-commercial', 'film-room-reveal', 'medieval-dragon'].map((s) => works.find((w) => w.slug === s));
   const [lead, ...rest] = featured;
 
   // the mark as a mask, for the sheen that sweeps across it
@@ -81,15 +81,16 @@ export function home() {
       <a class="link-arrow" href="/work/">All work</a>
     </div>
     <div class="feature-grid">
-      <a class="feature feature-lead" href="/case-studies/${lead.caseStudy}/">
-        ${coverHtml(lead)}
-        <span class="feature-meta"><span class="feature-title">${lead.title}</span><span>${lead.summary}</span><span class="tag">Case study</span></span>
+      <a class="feature feature-lead" href="${esc(workHref(lead))}" data-play="${lead.slug}">
+        ${workCover(lead)}
+        <span class="feature-meta"><span class="tile-kicker">${esc(lead.group)}</span><span class="feature-title">${esc(lead.title)}</span><span class="tile-sub">${esc(workCredit(lead) || lead.group)}</span><span>${esc(lead.note)}</span><span class="tag tag-gold">Featured</span></span>
       </a>
-      ${rest.map((p) => `<a class="feature" href="/case-studies/${p.caseStudy}/">
-        ${coverHtml(p)}
-        <span class="feature-meta"><span class="feature-title">${p.title}</span><span>${p.summary}</span><span class="tag">${p.concept ? 'Concept · ' : ''}Case study</span></span>
+      ${rest.map((w) => `<a class="feature" href="${esc(workHref(w))}" data-play="${w.slug}">
+        ${workCover(w)}
+        <span class="feature-meta"><span class="feature-title">${esc(w.title)}</span><span class="tile-sub">${esc(workCredit(w) || w.group)}</span></span>
       </a>`).join('')}
     </div>
+    ${workData(featured)}
   </div>
 </section>
 
