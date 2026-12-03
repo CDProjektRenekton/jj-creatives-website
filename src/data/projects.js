@@ -1,6 +1,5 @@
-// Portfolio entries.
-// `concept: true` marks studio concept pieces made to show a service; they are labelled "Concept" on the site.
-// Replace or add real client projects here — the Work page, filters and case-study links update on build.
+// The studio's own pieces: its identity, its pubmat and this website. They appear on Work under "Studio".
+// Client work lives in portfolio.js.
 // cover: a key from src/covers.js, or { img: '/assets/img/…' }.
 
 export const categories = ['Branding', 'Print', 'Motion', 'Video', 'Aerial', 'Photo', 'Illustration', '3D', 'Digital'];
@@ -26,71 +25,13 @@ export const projects = [
     caseStudy: 'services-pubmat',
     size: 'tall',
   },
-  {
-    slug: 'kapehan-roastery',
-    title: 'Kapehan Roastery',
-    client: 'Concept brand',
-    concept: true,
-    categories: ['Branding', 'Print'],
-    summary: 'A bean seal and bag system for a small-batch coffee roaster.',
-    cover: 'kapehan',
-    caseStudy: 'kapehan-roastery',
-  },
-  {
-    slug: 'tala-night-market',
-    title: 'Tala Night Market',
-    client: 'Concept event',
-    concept: true,
-    categories: ['Print', 'Motion'],
-    summary: 'A star mark that opens like a lantern in a six-second logo animation.',
-    cover: 'tala',
-  },
-  {
-    slug: 'isla-aerial',
-    title: 'Isla Aerial Teaser',
-    client: 'Concept resort film',
-    concept: true,
-    categories: ['Aerial', 'Video'],
-    summary: 'A rising reveal from the shoreline to the whole island, cut to forty seconds.',
-    cover: 'isla',
-    size: 'wide',
-  },
-  {
-    slug: 'sili-mascot',
-    title: 'Sili the Chili',
-    client: 'Concept mascot',
-    concept: true,
-    categories: ['Illustration', 'Motion'],
-    summary: 'A vector mascot drawn for stickers and menus, rigged for a waving loop.',
-    cover: 'sili',
-  },
-  {
-    slug: 'bayani-audio',
-    title: 'Bayani Audio',
-    client: 'Concept product',
-    concept: true,
-    categories: ['3D'],
-    summary: 'A speaker modelled from a sketch and rendered for a pre-order page.',
-    cover: 'bayani',
-  },
-  {
-    slug: 'restoration',
-    title: 'Restoration Study',
-    client: 'Concept retouch',
-    concept: true,
-    categories: ['Photo'],
-    summary: 'Colour, contrast and detail recovered from a faded, soft image.',
-    cover: 'restore',
-  },
-  {
-    slug: 'class-montage',
-    title: 'Class of ’26 Montage',
-    client: 'Concept montage',
-    concept: true,
-    categories: ['Photo', 'Video'],
-    summary: 'A graduation sequence assembled from phone photos and set to music.',
-    cover: 'montage',
-  },
+
+
+
+
+
+
+
   {
     slug: 'this-website',
     title: 'This Website',

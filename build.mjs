@@ -10,7 +10,9 @@ import { resources } from './src/data/resources.js';
 import { monogramFile } from './src/monogram.js';
 import { home } from './src/pages/home.js';
 import { servicesPage } from './src/pages/services.js';
-import { workPage, caseStudiesPage, caseStudyPage } from './src/pages/work.js';
+import { workPage, caseStudiesPage, caseStudyPage, allCases } from './src/pages/work.js';
+import { logoCases } from './src/data/logo-cases.js';
+import { logoCasePage } from './src/pages/logo-case.js';
 import { processPage, pricingPage, testimonialsPage, aboutPage, contactPage, notFoundPage } from './src/pages/pages.js';
 import { journalPage, postPage, resourcesPage, resourcePage } from './src/pages/content.js';
 
@@ -21,6 +23,7 @@ const routes = [
   ['/', home],
   ['/work/', workPage],
   ['/case-studies/', caseStudiesPage],
+  ...logoCases.map((c) => [`/case-studies/${c.slug}/`, () => logoCasePage(c, allCases())]),
   ...caseStudies.map((c) => [`/case-studies/${c.slug}/`, () => caseStudyPage(c)]),
   ['/services/', servicesPage],
   ['/process/', processPage],

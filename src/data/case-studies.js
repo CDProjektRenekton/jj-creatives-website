@@ -1,5 +1,5 @@
-// Deep-dive project pages. The first two describe real JJ Creatives material (the logo file and the pubmat);
-// the third is a studio concept and is labelled as such. Review the wording before sharing.
+// Deep-dive pages for the studio's own material (the logo file and the pubmat). The logo case studies for
+// client work are in logo-cases.js.
 
 export const caseStudies = [
   {
@@ -44,26 +44,5 @@ export const caseStudies = [
     results:
       'The pubmat is the source of this website: its nine services, their descriptions, its gold frame and its contact details are used here as they were written.',
   },
-  {
-    slug: 'kapehan-roastery',
-    title: 'Kapehan Roastery',
-    client: 'Studio concept',
-    concept: true,
-    services: ['Logo Creation', 'Logo Animations', 'Vector Creation'],
-    cover: 'kapehan',
-    lede: 'A concept identity for a small-batch roaster: a bean seal, a one-ink bag and a four-second sign-off.',
-    brief:
-      'A brief written in the studio: a small roaster wants bags that look premium on a café shelf without a big printing budget — one ink colour on black stock.',
-    research:
-      'Specialty coffee bags mostly compete with bright full-colour labels. A single metallic ink on black stands apart on a crowded shelf and needs only one printing plate, which keeps small runs affordable.',
-    process: [
-      { title: 'A seal, not a logo', text: 'A coffee bean inside a double ring. The ring turns the mark into a stamp that can be pressed onto bags, cups and receipts with one rubber stamp.' },
-      { title: 'Condensed name, wide subline', text: 'KAPEHAN is set tall and tight; the blend line underneath is spaced wide and small. The contrast in width does the work a second colour would.' },
-      { title: 'One ink', text: 'Seal, name, blend line and rule all print in the same gold ink. Nothing on the bag depends on a second colour.' },
-      { title: 'Animated sign-off', text: 'For reels, the seal’s rings draw on, the bean drops into place and the name settles in four seconds, built from the same vector file as the print.' },
-    ],
-    deliverables: ['Bean seal', 'Wordmark', 'Bag front', 'Four-second logo animation'],
-    results:
-      'This is a concept, so there are no sales figures to report. It shows a mark that survives one-colour printing, a bag that reads from across a café, and an animation built from the print files.',
-  },
+
 ];

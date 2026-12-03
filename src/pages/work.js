@@ -1,40 +1,50 @@
 import { page, titleCard, esc } from '../layout.js';
 import { projects } from '../data/projects.js';
 import { works } from '../data/portfolio.js';
+import { logoCases } from '../data/logo-cases.js';
 import { caseStudies } from '../data/case-studies.js';
 import { MONO, goldGradient } from '../monogram.js';
 import { coverHtml, ctaBand, workCover, workData, workHref, workParts, workCredit } from './shared.js';
 import { covers } from '../covers.js';
 
-// The gallery: the studio's real work first (featured pieces as full-width rows), then the studio's concept pieces.
-// Every tile opens the player in-page (public/assets/js/player.js); without JavaScript it opens where the work lives.
+// The gallery: the client work (featured pieces as full-width rows), then the studio's own pieces. A tile opens the
+// player in-page (public/assets/js/player.js), or its case study when it has one (the logos); without JavaScript a
+// tile opens where the work lives.
 const ORDER = ['Documentary & news', 'Brand films', 'Logo reveals', 'Commissions', 'Campus', 'Drawings', 'Graphic design'];
 
+const caseOf = (w) => logoCases.find((c) => c.work === w.slug);
+
+/** Every case study, logos first, as the index and the "next" links need them. */
+export const allCases = () => [
+  ...logoCases.map((c) => ({ slug: c.slug, title: c.name, lede: c.lede, client: c.name, services: ['Logo Creation'], cover: { img: `/assets/img/work/${c.work}.webp`, alt: `The ${c.name} logo` } })),
+  ...caseStudies,
+];
+
 function workTile(w) {
-  const parts = workParts(w), feature = w.featured;
+  const parts = workParts(w), feature = w.featured, cs = caseOf(w);
   return `<li class="tile${feature ? ' tile-feature' : ''}" data-cats="${esc(w.group)}${feature ? '|Featured' : ''}">
-        <a href="${esc(workHref(w))}" data-play="${w.slug}">
-          ${workCover(w)}
+        <a href="${cs ? `/case-studies/${cs.slug}/` : esc(workHref(w))}"${cs ? '' : ` data-play="${w.slug}"`}>
+          ${workCover(w, { caseStudy: !!cs })}
           <span class="tile-meta">
             ${feature ? `<span class="tile-kicker">${esc(w.group)}</span>` : ''}
             <span class="tile-title">${esc(w.title)}</span>
             <span class="tile-sub">${esc(feature ? workCredit(w) || w.group : [workCredit(w), w.group].filter(Boolean).join(' · '))}</span>
             <span class="tile-sum">${esc(w.note)}</span>
-            <span class="tile-tags">${feature ? '<span class="tag tag-gold">Featured</span>' : ''}${parts ? `<span class="tag">${parts}</span>` : ''}</span>
+            <span class="tile-tags">${feature ? '<span class="tag tag-gold">Featured</span>' : ''}${cs ? '<span class="tag tag-gold">Case study</span>' : ''}${parts ? `<span class="tag">${parts}</span>` : ''}</span>
           </span>
         </a>
       </li>`;
 }
 
-function conceptTile(p) {
-  return `<li class="tile" data-cats="Concepts">
+function studioTile(p) {
+  return `<li class="tile" data-cats="Studio">
         <a href="${p.caseStudy ? `/case-studies/${p.caseStudy}/` : `/contact/?ref=${p.slug}`}" ${p.caseStudy ? '' : `aria-label="${esc(p.title)}: ask about a project like this"`}>
           ${coverHtml(p)}
           <span class="tile-meta">
             <span class="tile-title">${p.title}</span>
             <span class="tile-sub">${p.client} · ${p.categories.join(', ')}</span>
             <span class="tile-sum">${p.summary}</span>
-            <span class="tile-tags">${p.concept ? '<span class="tag">Concept</span>' : ''}${p.caseStudy ? '<span class="tag tag-gold">Case study</span>' : '<span class="tag">Ask about this</span>'}</span>
+            <span class="tile-tags">${p.caseStudy ? '<span class="tag tag-gold">Case study</span>' : '<span class="tag">The studio’s own</span>'}</span>
           </span>
         </a>
       </li>`;
@@ -51,16 +61,16 @@ ${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Do
       ${chip('all', 'All', list.length + projects.length)}
       ${chip('Featured', 'Featured', list.filter((w) => w.featured).length)}
       ${ORDER.map((g) => chip(g, g, list.filter((w) => w.group === g).length)).join('')}
-      ${chip('Concepts', 'Concepts', projects.length)}
+      ${chip('Studio', 'Studio', projects.length)}
     </div>
     <p class="filter-status" role="status" aria-live="polite"></p>
     <ul class="gallery" data-gallery>
       ${list.map(workTile).join('')}
-      ${projects.map(conceptTile).join('')}
+      ${projects.map(studioTile).join('')}
     </ul>
   </div>
 </section>
-${workData(list)}
+${workData(list.filter((w) => !caseOf(w)))}
 ${ctaBand('Want your project on this wall?')}`;
   return page({
     path: '/work/',
@@ -74,18 +84,18 @@ ${ctaBand('Want your project on this wall?')}`;
 
 export function caseStudiesPage() {
   const body = `
-${titleCard({ backdrop: 'cases', crumb: 'Case Studies', title: 'How the work|was made', lede: 'The brief, the research, the decisions and what was delivered, one project at a time.' })}
+${titleCard({ backdrop: 'cases', crumb: 'Case Studies', title: 'How the work|was made', lede: 'How the work was made: each logo replayed from its first sketch to the finished mark, and the studio’s own identity, piece by piece.' })}
 <section class="cs-index" data-scene="cases" data-flow>
   <div class="frame wrap">
     <ol class="cs-list">
-      ${caseStudies.map((c, i) => `<li class="cs-row">
+      ${allCases().map((c, i) => `<li class="cs-row">
         <a href="/case-studies/${c.slug}/">
           ${coverHtml(c)}
           <span class="cs-row-body">
             <span class="cs-row-n">${String(i + 1).padStart(2, '0')}</span>
             <span class="cs-row-title">${c.title}</span>
             <span class="cs-row-lede">${c.lede}</span>
-            <span class="cs-row-meta">${c.client} · ${c.services.join(', ')}${c.concept ? ' · <span class="tag">Concept</span>' : ''}</span>
+            <span class="cs-row-meta">${c.client} · ${c.services.join(', ')}</span>
           </span>
         </a>
       </li>`).join('')}
@@ -129,8 +139,8 @@ function figure(kind) {
 }
 
 export function caseStudyPage(c) {
-  const i = caseStudies.indexOf(c);
-  const next = caseStudies[(i + 1) % caseStudies.length];
+  const all = allCases(), i = all.findIndex((x) => x.slug === c.slug);
+  const next = all[(i + 1) % all.length];
   const body = `
 <section class="cs-hero" data-scene="title" data-still="0.2" style="--length: 150">
   <div class="frame">
@@ -145,7 +155,7 @@ export function caseStudyPage(c) {
 <article class="cs-body" data-scene="body" data-flow>
   <div class="frame wrap">
     <dl class="cs-facts">
-      <div><dt>Client</dt><dd>${c.client}${c.concept ? ' <span class="tag">Concept</span>' : ''}</dd></div>
+      <div><dt>Client</dt><dd>${c.client}</dd></div>
       <div><dt>Services</dt><dd>${c.services.join(', ')}</dd></div>
       <div><dt>Deliverables</dt><dd>${c.deliverables.join(', ')}</dd></div>
     </dl>

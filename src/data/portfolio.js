@@ -62,14 +62,14 @@ export const works = [
   { slug: 'arch-eng-infographic', title: 'Architectural & Engineering Strategies', client: 'Infographic', group: 'Graphic design', kind: 'pdf', note: 'An infographic on architectural and engineering strategies.', media: [['Infographic', 'd:1nxtdGKr390coP9W6LR8NLW7H1L4grEHa']] },
   { slug: 'infographic-mockup', title: 'Infographic Mockup', client: 'Mockup', group: 'Graphic design', kind: 'image', note: 'An infographic, set in a mockup.', media: [['Infographic Mockup', 'd:1q32gqpH8KTutTJv9VLoU0VQtLAKD28Fq']] },
   { slug: 'product-mockup', title: 'Product Mockup', client: 'Mockup', group: 'Graphic design', kind: 'image', note: 'A product design, presented in a mockup.', media: [['Product Mockup', 'd:16zp3lI35fqRCHsCXgc6bGI4LjvV0-lO-']] },
-  { slug: 'logo-pinguin', title: 'Pinguin', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['Pinguin Logo', 'd:1ZY9lFKCIe8rPk8H8FUEvcKbaHy4dTLA1']] },
-  { slug: 'logo-ag-studio', title: 'AG Studio', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['AG Studio Logo', 'd:16wQgQ_cD9O_u9qqm231tKP8QCxG-Cbab']] },
-  { slug: 'logo-phoenix-vrar', title: 'Phoenix VR/AR', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['Phoenix VRAR Logo', 'd:1W_ers-09fIln8nybFU0yk7EF0PC5sPgj']] },
-  { slug: 'logo-rc-zenith', title: 'RC Zenith', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['RC Zenith Logo', 'd:1Pg-ciyNvmSD_kWSm7U1UIpufJIEKkefF']] },
-  { slug: 'logo-spectre', title: 'SPECTRE', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['SPECTRE Logo', 'd:1BKa5yKah1myVZdo5I0fu7qbytZVFFl7r']] },
-  { slug: 'logo-tampai', title: 'Tampai', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['Tampai Logo', 'd:11iYqOUC13GAElKUEDLgkOqI5myQK0dlb']] },
-  { slug: 'logo-arky', title: 'ARKY', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['ARKY Logo', 'd:1qI3dBw_vyMto8KdPkRdKaOW5N2rUVX9Z']] },
-  { slug: 'logo-ykra', title: 'YKRA', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A logo.', media: [['YKRA Logo', 'd:10HInqxE4QKykh_72DSGW4M3cYSKAwPqi']] },
+  { slug: 'logo-pinguin', title: 'Pinguin', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A lower-case wordmark whose two i’s are penguins.', media: [['Pinguin Logo', 'd:1ZY9lFKCIe8rPk8H8FUEvcKbaHy4dTLA1']] },
+  { slug: 'logo-ag-studio', title: 'AG Studio', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'An A and a G in one squared stroke, woven inside an app-icon square.', media: [['AG Studio Logo', 'd:16wQgQ_cD9O_u9qqm231tKP8QCxG-Cbab']] },
+  { slug: 'logo-phoenix-vrar', title: 'Phoenix VR/AR', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A phoenix drawn as one sweep of fire, for a VR and AR lab.', media: [['Phoenix VRAR Logo', 'd:1W_ers-09fIln8nybFU0yk7EF0PC5sPgj']] },
+  { slug: 'logo-rc-zenith', title: 'RC Zenith', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'The initials R and C written as one gesture through a sphere.', media: [['RC Zenith Logo', 'd:1Pg-ciyNvmSD_kWSm7U1UIpufJIEKkefF']] },
+  { slug: 'logo-spectre', title: 'SPECTRE', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A spectre built from layered ribbons, for a web development studio.', media: [['SPECTRE Logo', 'd:1BKa5yKah1myVZdo5I0fu7qbytZVFFl7r']] },
+  { slug: 'logo-tampai', title: 'Tampai', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'The name shaped into a round form, held between red chopsticks.', media: [['Tampai Logo', 'd:11iYqOUC13GAElKUEDLgkOqI5myQK0dlb']] },
+  { slug: 'logo-arky', title: 'ARKY', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A port services mark whose anchor ends in a whale’s tail.', media: [['ARKY Logo', 'd:1qI3dBw_vyMto8KdPkRdKaOW5N2rUVX9Z']] },
+  { slug: 'logo-ykra', title: 'YKRA', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A Y folded from one continuous band.', media: [['YKRA Logo', 'd:10HInqxE4QKykh_72DSGW4M3cYSKAwPqi']] },
 ];
 
 /** where a source opens and embeds */

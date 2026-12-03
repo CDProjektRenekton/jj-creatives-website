@@ -142,7 +142,7 @@ export function titleScene(ctx, name = 'title') {
   if (!el) return;
   const fx = slit(el.querySelector('[data-slit]'));
   const extras = el.querySelectorAll('.crumb, .lede, .jump, .title-copy > .actions, .post-meta');
-  const plate = el.querySelector('.title-backdrop img, .cs-hero-cover .cover');
+  const plate = el.querySelector('.title-backdrop img, .cs-hero-cover .cover, .lc-plate img');
   reel.intro((tl) => {
     // the backdrop comes into focus like a lens racking from soft to sharp, settling from a slight push
     if (plate && !reel.reduced) tl.fromTo(plate, { scale: 1.18, filter: 'blur(14px) brightness(0.35)' }, { scale: 1.04, filter: 'blur(0px) brightness(1)', duration: 1.8, ease: 'inShot', clearProps: 'filter' }, 0);
