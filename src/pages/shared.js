@@ -25,8 +25,8 @@ export const fmtDate = (iso) => new Date(iso + 'T00:00:00+08:00').toLocaleDateSt
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.6 12z"/></svg>';
 const CASE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const VIEW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const partWord = (w) => (w.media.every(([l]) => /^Interview/.test(l)) ? 'interviews' : w.media.every(([l]) => /^Episode/.test(l)) ? 'episodes' : 'parts');
-/** "3 episodes", or '' for a single piece */
+const partWord = (w) => w.unit || (w.media.every(([l]) => /^Interview/.test(l)) ? 'interviews' : w.media.every(([l]) => /^Episode/.test(l)) ? 'episodes' : 'parts');
+/** "3 episodes", "8 versions", or '' for a single piece */
 export const workParts = (w) => (w.media.length > 1 ? `${w.media.length} ${partWord(w)}` : '');
 /** Without JavaScript a work opens where it lives (Drive, YouTube) or as a large image. */
 // an image opens in the in-page viewer (never as a bare file); a film or PDF opens where it lives
@@ -58,8 +58,12 @@ export function workData(list) {
     return {
       slug: w.slug, title: w.title, client: workCredit(w), group: w.group, kind: w.kind, note: w.note,
       thumb: m.cover === 'img' ? `/assets/img/work/${w.slug}.webp` : null,
-      img: w.kind !== 'video' ? `/assets/img/work/full/${w.slug}.webp` : null,
-      parts: w.media.map(([label, src], i) => ({ label, embed: embedUrl(src), open: mediaUrl(src), host: src.startsWith('y:') ? 'YouTube' : 'Google Drive', a: m.a?.[i] || 1.7778 })),
+      // each part: its large picture (pictures and PDFs), and where it plays or opens (none for a picture hosted here)
+      parts: w.media.map(([label, src], i) => ({
+        label, a: m.a?.[i] || 1.7778,
+        ...(w.kind !== 'video' && { img: `/assets/img/work/full/${w.slug}${i ? `-${i + 1}` : ''}.webp` }),
+        ...(src && { embed: embedUrl(src), open: mediaUrl(src), host: src.startsWith('y:') ? 'YouTube' : 'Google Drive' }),
+      })),
     };
   });
   return `<script type="application/json" id="work-data">${JSON.stringify(data).replace(/</g, '\u003c')}</script>`;

@@ -1,7 +1,7 @@
 // The player: a work opens in-page, cut like the rest of the site. The room goes dark, a gold line draws across
 // the middle of the screen and opens into the picture (the letterbox), and the title rises into place. Films stream
-// from where they live (Google Drive or YouTube); drawings and design open large. Multi-part works (episodes,
-// interviews) switch with the chips under the picture. Esc, the close button or a click in the dark closes it;
+// from where they live (Google Drive or YouTube); drawings, design and renders open large. Multi-part works (episodes,
+// interviews, a logo's versions) switch with the chips under the picture. Esc, the close button or a click in the dark closes it;
 // the arrow keys step through the works on the page. ?play=<slug>&part=<n> opens a work directly.
 // The works come from the page's <script id="work-data"> (src/pages/shared.js, workData). Tiles are a[data-play].
 import { gsap, reduced } from '/assets/js/site.js';
@@ -95,14 +95,16 @@ export function initPlayer(ctx) {
       el.src = p.embed;
     } else {
       el = document.createElement('img');
-      el.alt = w.title; el.decoding = 'async'; el.src = w.img;
+      el.alt = w.title; el.decoding = 'async'; el.src = p.img;
     }
     el.addEventListener('load', () => frame.classList.remove('is-loading'), { once: true });
     frame.append(el);
     if (w.kind !== 'video') frame.append(mark);
     parts.hidden = w.parts.length < 2;
     parts.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === part)));
-    openLink.href = p.open;
+    // a link to where the piece lives, when it lives somewhere else
+    openLink.hidden = !p.open;
+    if (p.open) openLink.href = p.open; else openLink.removeAttribute('href');
     openLink.textContent = w.kind === 'pdf' ? 'Open the PDF' : w.kind === 'image' ? `Full size on ${p.host}` : `Watch on ${p.host}`;
   }
 

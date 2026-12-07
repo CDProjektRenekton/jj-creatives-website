@@ -10,7 +10,7 @@ import { covers } from '../covers.js';
 // The gallery: the client work (featured pieces as full-width rows), then the studio's own pieces. A tile opens the
 // player in-page (public/assets/js/player.js), or its case study when it has one (the logos); without JavaScript a
 // tile opens where the work lives.
-const ORDER = ['Documentary & news', 'Brand films', 'Logo reveals', 'Commissions', 'Campus', 'Drawings', 'Graphic design'];
+const ORDER = ['Documentary & news', 'Brand films', 'Logo reveals', 'Commissions', 'Campus', 'Logos', 'Drawings', '3D', 'Graphic design'];
 
 const caseOf = (w) => logoCases.find((c) => c.work === w.slug);
 
@@ -54,7 +54,7 @@ export function workPage() {
   const list = ORDER.flatMap((g) => works.filter((w) => w.group === g).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)));
   const chip = (f, label, n) => `<button type="button" class="chip" data-filter="${esc(f)}" aria-pressed="${f === 'all'}">${esc(label)} <span>${n}</span></button>`;
   const body = `
-${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Documentaries, brand films, logo reveals, event films, drawings and design, for The GUIDON, Rappler, Ateneo, Ondoggo and couples on their wedding day. Press any piece to play it here.' })}
+${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Documentaries, brand films, logo reveals, event films, logos, drawings, 3D and design, for The GUIDON, Rappler, Ateneo, Ondoggo and couples on their wedding day. Press any piece to play it here.' })}
 <section class="work" data-scene="work" data-flow>
   <div class="frame wrap">
     <div class="filters" role="group" aria-label="Filter the work">
@@ -75,7 +75,7 @@ ${ctaBand('Want your project on this wall?')}`;
   return page({
     path: '/work/',
     title: 'Work',
-    description: 'The work of JJ Creatives: documentaries, brand films, logo reveals, wedding and event films, drawings, logos and graphic design. Play any piece on the page.',
+    description: 'The work of JJ Creatives: documentaries, brand films, logo reveals, wedding and event films, logos, drawings, 3D renders and graphic design. Play any piece on the page.',
     body,
     script: 'work',
     bodyClass: 'page-work',

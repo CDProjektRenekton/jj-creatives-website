@@ -1,9 +1,11 @@
 // The studio's real work, from "JJC Portfolio.pdf". Each piece plays or opens in-page from where it lives
-// (Google Drive or YouTube); thumbnails are hosted on the site (public/assets/img/work/<slug>.webp).
+// (Google Drive or YouTube) or from the site itself; thumbnails are hosted on the site (public/assets/img/work/<slug>.webp).
 // media: [label, source] where source is 'd:<Drive file id>' or 'y:<YouTube id>'. The first is the main piece.
+// A picture with no source lives on the site: public/assets/img/work/full/<slug>.webp, then <slug>-2.webp, -3… for
+// its other versions. `unit` names the parts on the tile ("8 versions"); the default is "parts".
 // groups set the filters on the Work page; `featured` pieces lead the gallery and appear on Home.
 
-export const groups = ['Commissions', 'Brand films', 'Documentary & news', 'Campus', 'Logo reveals', 'Drawings', 'Graphic design'];
+export const groups = ['Commissions', 'Brand films', 'Documentary & news', 'Campus', 'Logo reveals', 'Logos', 'Drawings', '3D', 'Graphic design'];
 
 export const works = [
   // ---------- commissions: weddings, birthdays, events ----------
@@ -57,19 +59,38 @@ export const works = [
   { slug: 'donald-duck', title: 'Donald Duck', client: 'Fan drawing', group: 'Drawings', kind: 'image', note: 'A fan drawing.', media: [['Donald Duck', 'd:1pOsXy7DPDigacJD_-I2x_Q1okJ_VlNnZ']] },
   { slug: 'bw-portrait', title: 'Black & White Portrait', client: 'Drawing', group: 'Drawings', kind: 'image', note: 'A portrait in black and white.', media: [['Black & White Portrait', 'd:1hGjEBXKjw8AsnRQ4ESgH1-sSYuYlP_PI']] },
 
-  // ---------- graphic design: posters, infographics, mockups, logos ----------
+  // ---------- graphic design: posters, infographics, mockups, templates ----------
   { slug: 'sustainable-development-poster', title: 'Sustainable Development Poster', client: 'Poster', group: 'Graphic design', kind: 'pdf', note: 'A poster on sustainable development.', media: [['Poster', 'd:1eaPoy2SQnd7dkPSmJgHwaesSxpEWEbHs']] },
   { slug: 'arch-eng-infographic', title: 'Architectural & Engineering Strategies', client: 'Infographic', group: 'Graphic design', kind: 'pdf', note: 'An infographic on architectural and engineering strategies.', media: [['Infographic', 'd:1nxtdGKr390coP9W6LR8NLW7H1L4grEHa']] },
   { slug: 'infographic-mockup', title: 'Infographic Mockup', client: 'Mockup', group: 'Graphic design', kind: 'image', note: 'An infographic, set in a mockup.', media: [['Infographic Mockup', 'd:1q32gqpH8KTutTJv9VLoU0VQtLAKD28Fq']] },
   { slug: 'product-mockup', title: 'Product Mockup', client: 'Mockup', group: 'Graphic design', kind: 'image', note: 'A product design, presented in a mockup.', media: [['Product Mockup', 'd:16zp3lI35fqRCHsCXgc6bGI4LjvV0-lO-']] },
-  { slug: 'logo-pinguin', title: 'Pinguin', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A lower-case wordmark whose two i’s are penguins.', media: [['Pinguin Logo', 'd:1ZY9lFKCIe8rPk8H8FUEvcKbaHy4dTLA1']] },
-  { slug: 'logo-ag-studio', title: 'AG Studio', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'An A and a G in one squared stroke, woven inside an app-icon square.', media: [['AG Studio Logo', 'd:16wQgQ_cD9O_u9qqm231tKP8QCxG-Cbab']] },
-  { slug: 'logo-phoenix-vrar', title: 'Phoenix VR/AR', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A phoenix drawn as one sweep of fire, for a VR and AR lab.', media: [['Phoenix VRAR Logo', 'd:1W_ers-09fIln8nybFU0yk7EF0PC5sPgj']] },
-  { slug: 'logo-rc-zenith', title: 'RC Zenith', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'The initials R and C written as one gesture through a sphere.', media: [['RC Zenith Logo', 'd:1Pg-ciyNvmSD_kWSm7U1UIpufJIEKkefF']] },
-  { slug: 'logo-spectre', title: 'SPECTRE', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A spectre built from layered ribbons, for a web development studio.', media: [['SPECTRE Logo', 'd:1BKa5yKah1myVZdo5I0fu7qbytZVFFl7r']] },
-  { slug: 'logo-tampai', title: 'Tampai', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'The name shaped into a round form, held between red chopsticks.', media: [['Tampai Logo', 'd:11iYqOUC13GAElKUEDLgkOqI5myQK0dlb']] },
-  { slug: 'logo-arky', title: 'ARKY', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A port services mark whose anchor ends in a whale’s tail.', media: [['ARKY Logo', 'd:1qI3dBw_vyMto8KdPkRdKaOW5N2rUVX9Z']] },
-  { slug: 'logo-ykra', title: 'YKRA', client: 'Logo', group: 'Graphic design', kind: 'image', logo: true, note: 'A Y folded from one continuous band.', media: [['YKRA Logo', 'd:10HInqxE4QKykh_72DSGW4M3cYSKAwPqi']] },
+  { slug: 'stream-offline-banner', title: 'Stream Offline Banner', client: 'Template', group: 'Graphic design', kind: 'image', note: 'An e-sports banner template: the screen a stream shows while it is offline, with places for the logo and the channel’s handles.', media: [['Offline Banner']] },
+
+  // ---------- logos: the case studies first, then the rest of the marks ----------
+  { slug: 'logo-pinguin', title: 'Pinguin', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'A lower-case wordmark whose two i’s are penguins.', media: [['Pinguin Logo', 'd:1ZY9lFKCIe8rPk8H8FUEvcKbaHy4dTLA1']] },
+  { slug: 'logo-ag-studio', title: 'AG Studio', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'An A and a G in one squared stroke, woven inside an app-icon square.', media: [['AG Studio Logo', 'd:16wQgQ_cD9O_u9qqm231tKP8QCxG-Cbab']] },
+  { slug: 'logo-phoenix-vrar', title: 'Phoenix VR/AR', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'A phoenix drawn as one sweep of fire, for a VR and AR lab.', media: [['Phoenix VRAR Logo', 'd:1W_ers-09fIln8nybFU0yk7EF0PC5sPgj']] },
+  { slug: 'logo-rc-zenith', title: 'RC Zenith', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'The initials R and C written as one gesture through a sphere.', media: [['RC Zenith Logo', 'd:1Pg-ciyNvmSD_kWSm7U1UIpufJIEKkefF']] },
+  { slug: 'logo-spectre', title: 'SPECTRE', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'A spectre built from layered ribbons, for a web development studio.', media: [['SPECTRE Logo', 'd:1BKa5yKah1myVZdo5I0fu7qbytZVFFl7r']] },
+  { slug: 'logo-tampai', title: 'Tampai', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'The name shaped into a round form, held between red chopsticks.', media: [['Tampai Logo', 'd:11iYqOUC13GAElKUEDLgkOqI5myQK0dlb']] },
+  { slug: 'logo-arky', title: 'ARKY', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'A port services mark whose anchor ends in a whale’s tail.', media: [['ARKY Logo', 'd:1qI3dBw_vyMto8KdPkRdKaOW5N2rUVX9Z']] },
+  { slug: 'logo-ykra', title: 'YKRA', client: 'Logo', group: 'Logos', kind: 'image', logo: true, note: 'A Y folded from one continuous band.', media: [['YKRA Logo', 'd:10HInqxE4QKykh_72DSGW4M3cYSKAwPqi']] },
+  { slug: 'create-unlocked', title: 'Create Unlocked', client: 'Logo', group: 'Logos', kind: 'image', note: 'A cube opened at one corner, with the name on its face.', media: [['Create Unlocked Logo']] },
+  { slug: 'ideal-worx', title: 'Ideal Worx', client: 'Logo', group: 'Logos', kind: 'image', unit: 'versions', note: 'Four directions for one brand, each in two colourways: a lens, a monogram, an eye and a pixelated X.', media: [['Lens, blue'], ['Lens, spectrum'], ['Monogram, on black'], ['Monogram, on white'], ['Eye, green'], ['Eye, magenta'], ['Pixel X, gold'], ['Pixel X, red']] },
+  { slug: 'origami-bird', title: 'Origami Bird', client: 'Logo', group: 'Logos', kind: 'image', note: 'A bird folded from flat planes of colour.', media: [['Origami Bird Logo']] },
+  { slug: 'freight-marks', title: 'Freight Logo Concepts', client: 'Logo', group: 'Logos', kind: 'image', unit: 'concepts', note: 'Three marks for a freight business, each carrying the same striped load: a truck, a map pin and a flatbed.', media: [['Truck'], ['Map pin'], ['Flatbed']] },
+  { slug: 'jl-brands', title: 'JL Brand Family', client: 'Logo', group: 'Logos', kind: 'image', unit: 'marks', note: 'One JL monogram for five businesses, each crowned with its own sign: a key, a sprout, a hammer, a steering wheel and a rooster.', media: [['Apartments'], ['Luntiang Hardin'], ['Construction Supplies'], ['Transport'], ['Peruvian Gamefowl'], ['Peruvian Gamefowl, on black']] },
+  { slug: 'dragon-gaming', title: 'Dragon Gaming Mascot', client: 'Logo', group: 'Logos', kind: 'image', note: 'An e-sports mascot: a dragon’s head in a shield, over the word GAMING.', media: [['Dragon Gaming Mascot']] },
+  { slug: 'ro-tubig', title: 'RO TUBIG', client: 'Logo', group: 'Logos', kind: 'image', unit: 'versions', note: 'Seals for RO TUBIG, Towards Unity and Betterment in Government: three takes, and its wave mark set in a gear.', media: [['Bloom'], ['Figures'], ['Waves'], ['Gear']] },
+  { slug: 'move-mwss-ro', title: 'MOVE MWSS RO Chapter', client: 'Logo', group: 'Logos', kind: 'image', unit: 'colourways', note: 'A seal for the MWSS RO chapter of MOVE, Men Opposed to Violence Against Women Everywhere, in two colourways.', media: [['Orange'], ['Spectrum']] },
+  { slug: 'eagle-emblem', title: 'Eagle Emblem', client: 'Logo', group: 'Logos', kind: 'image', note: 'An eagle spreads its wings over a gold shield, in a ring of blue and red set with stars.', media: [['Eagle Emblem']] },
+  { slug: 'team-pusit', title: 'Team Pusit', client: 'Logo', group: 'Logos', kind: 'image', note: 'A squid, pusit in Filipino, rising between two prongs over the team’s name.', media: [['Team Pusit Logo']] },
+  { slug: 'high-noon-studios', title: 'High Noon Studios', client: 'Logo', group: 'Logos', kind: 'image', note: 'A cowboy hat tipped over the name, on desert orange.', media: [['High Noon Studios Logo']] },
+  { slug: 'xeno', title: 'XENO', client: 'Logo', group: 'Logos', kind: 'image', note: 'A sharp X in teal, over the name in squared letters.', media: [['XENO Logo']] },
+
+  // ---------- 3D: sculpted in ZBrush, rendered in KeyShot ----------
+  { slug: 'armoured-trooper', title: 'Armoured Trooper', client: '3D', group: '3D', kind: 'image', unit: 'renders', note: 'An armoured soldier sculpted in ZBrush and rendered in KeyShot: the finished scene, the raw render and a close-up.', media: [['Finished scene'], ['Raw render'], ['Close-up']] },
+  { slug: 'mclaren-render', title: 'McLaren Render', client: '3D', group: '3D', kind: 'image', note: 'A black McLaren roadster with orange accents, in a dark studio.', media: [['McLaren Render']] },
 ];
 
 /** where a source opens and embeds */
