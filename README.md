@@ -57,9 +57,11 @@ The three steps beside the board are buttons that jump to their stage. Under red
 
 The drawing comes from the logo's own artwork. `scripts/trace-logos.cjs` traces each image into its outlines (cubic Béziers, the same kind of curves a designer draws), its colours and its palette, saved in `src/data/logo-traces/`. The sketch is that outline with a slight, repeatable hand wobble. That is why the board says "Replayed from the finished artwork": it shows how the mark is built, not the original scans.
 
+A logo with several versions in `portfolio.js` (Ideal Worx, the JL family, RO TUBIG…) replays its first version, and its page lists all of them under the palette (small copies in `public/assets/img/work/v/`); each opens large and watermarked in the player. `client: false` hides the "For" line where the brand is unnamed, and `delivered` replaces "Logo mark and wordmark".
+
 To add a logo case study:
 1. Add the logo to `portfolio.js` with its image.
-2. Add it to the tracer's list and run the tracer.
+2. Add it to the tracer's list and run the tracer (`node scripts/trace-logos.cjs <slug>` traces just that one).
 3. Add its words to `logo-cases.js`.
 
 ### The pricing planner

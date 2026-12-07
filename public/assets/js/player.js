@@ -2,7 +2,8 @@
 // the middle of the screen and opens into the picture (the letterbox), and the title rises into place. Films stream
 // from where they live (Google Drive or YouTube); drawings, design and renders open large. Multi-part works (episodes,
 // interviews, a logo's versions) switch with the chips under the picture. Esc, the close button or a click in the dark closes it;
-// the arrow keys step through the works on the page. ?play=<slug>&part=<n> opens a work directly.
+// the arrow keys step through the works on the page. ?play=<slug>&part=<n> opens a work directly, and so does a
+// link with data-play (plus data-part for one of its parts).
 // The works come from the page's <script id="work-data"> (src/pages/shared.js, workData). Tiles are a[data-play].
 import { gsap, reduced } from '/assets/js/site.js';
 import { wmPattern } from '/assets/js/watermark.js';
@@ -201,7 +202,7 @@ export function initPlayer(ctx) {
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (!bySlug.has(a.dataset.play)) return;
     e.preventDefault();
-    show(a.dataset.play);
+    show(a.dataset.play, +a.dataset.part || 0);
   }, true);
   $('.player-close').addEventListener('click', hide);
   steps.forEach((b) => b.addEventListener('click', () => step(+b.dataset.step)));

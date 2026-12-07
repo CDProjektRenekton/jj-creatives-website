@@ -70,7 +70,7 @@ ${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Do
     </ul>
   </div>
 </section>
-${workData(list.filter((w) => !caseOf(w)))}
+${workData(list.filter((w) => !caseOf(w) || w.media.length > 1))}
 ${ctaBand('Want your project on this wall?')}`;
   return page({
     path: '/work/',

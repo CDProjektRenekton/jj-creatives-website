@@ -3,10 +3,13 @@
 //   02 Illustration  the outline is inked with the pen, its anchors and handles follow the pen, the colour floods in
 //   03 Final         the paper becomes the logo's own ground, the finished artwork lands, a light passes over it
 // The three steps are buttons too: they scroll to their stage (or, under reduced motion, show it).
+// A logo with several versions lists them under the palette; each opens in the player.
 import { boot, start, titleScene, gsap, reduced } from '/assets/js/site.js';
+import { initPlayer } from '/assets/js/player.js';
 
 const ctx = boot();
 if (ctx) titleScene(ctx);
+initPlayer(ctx); // a logo's versions open large (only when the page lists them)
 
 const scene = document.querySelector('[data-scene="process"]');
 const svg = scene?.querySelector('.lp-art');

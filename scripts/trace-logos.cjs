@@ -3,7 +3,8 @@
 // Pipeline: background from the border → colours by k-means → each pixel unmixed against the background
 // (so anti-aliased edges give a true coverage) → marching squares contours → corners found → cubic Béziers
 // fitted to each run between corners (Schneider's algorithm).
-// Run: npm i --no-save sharp && node scripts/trace-logos.cjs   (sharp is only needed here, not by the site build).
+// Run: npm i --no-save sharp && node scripts/trace-logos.cjs [slug…]   (sharp is only needed here, not by the site build;
+// with slugs, only those logos are traced). A logo with several versions is traced from its first (full/<slug>.webp).
 // To add a logo: put its artwork in public/assets/img/work/full/<slug>.webp, add it to LOGOS below (k = how many
 // colours it has), run this, then add its words to src/data/logo-cases.js.
 const sharp = require('sharp'); const fs = require('fs');
@@ -17,6 +18,19 @@ const LOGOS = [
   { slug: 'logo-tampai', k: 4, lines: 'clusters' },
   { slug: 'logo-arky', k: 3, lines: 'mask' },
   { slug: 'logo-ykra', k: 2, lines: 'mask' },
+  // from the Wix portfolio
+  { slug: 'create-unlocked', k: 3, lines: 'clusters' },
+  { slug: 'ideal-worx', k: 4, lines: 'clusters' },
+  { slug: 'origami-bird', k: 6, lines: 'clusters' },
+  { slug: 'freight-marks', k: 4, lines: 'clusters' },
+  { slug: 'jl-brands', k: 3, lines: 'mask' },
+  { slug: 'dragon-gaming', k: 7, lines: 'clusters' },
+  { slug: 'ro-tubig', k: 7, lines: 'clusters' },
+  { slug: 'move-mwss-ro', k: 4, lines: 'clusters' },
+  { slug: 'eagle-emblem', k: 7, lines: 'mask' },
+  { slug: 'team-pusit', k: 3, lines: 'clusters' },
+  { slug: 'high-noon-studios', k: 4, lines: 'clusters' },
+  { slug: 'xeno', k: 3, lines: 'clusters' },
 ];
 const WORK = 720;
 
@@ -138,7 +152,8 @@ function blur(f, W, H) { // 3×3 binomial
 
 (async () => {
   fs.mkdirSync(site + 'src/data/logo-traces', { recursive: true });
-  for (const L of LOGOS) {
+  const only = process.argv.slice(2);
+  for (const L of LOGOS.filter((l) => !only.length || only.includes(l.slug))) {
     const { data, info } = await sharp(site + `public/assets/img/work/full/${L.slug}.webp`).resize(WORK, WORK, { fit: 'inside' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const W = info.width, H = info.height, N = W * H, px = (i) => [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
     // background: the median of the border

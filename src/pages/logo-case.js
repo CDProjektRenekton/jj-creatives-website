@@ -1,9 +1,12 @@
 // A logo case study: the title over the finished mark, then a pinned scene that replays the logo being made,
 // scrubbed by the scroll (public/assets/js/pages/logo-case.js): the pencil sketch over its guides, the vector
 // outline inked with its anchors and handles, the flat colour, then the final artwork on its own ground.
+// A logo with several versions (portfolio.js) replays its first and lists all of them, each opening in the player.
 import { readFileSync } from 'node:fs';
 import { page, esc } from '../layout.js';
-import { ctaBand } from './shared.js';
+import { ctaBand, workData } from './shared.js';
+import { works } from '../data/portfolio.js';
+import shapes from '../data/portfolio-media.json' with { type: 'json' };
 import { wmPattern } from '../../public/assets/js/watermark.js';
 
 const PHASES = ['Sketch', 'Illustration', 'Final'];
@@ -82,8 +85,23 @@ function artboard(c, t) {
 </svg>`;
 }
 
+/** Every version of the logo, small; each opens large (watermarked) in the player. */
+function versions(w) {
+  if (!w || w.media.length < 2) return '';
+  const a = shapes[w.slug]?.a || [];
+  return `
+    <section class="cs-sec" id="versions"><h2>The ${w.media.length} ${w.unit || 'versions'}</h2>
+      <ul class="lc-versions">
+        ${w.media.map(([label], i) => `<li><a href="/work/?play=${w.slug}&amp;part=${i + 1}" data-play="${w.slug}" data-part="${i}" aria-label="${esc(label)}: view large">
+          <span class="cover" style="aspect-ratio: ${a[i] || 1}"><img src="/assets/img/work/v/${w.slug}${i ? `-${i + 1}` : ''}.webp" alt="${esc(`${w.title}: ${label}`)}" loading="lazy" decoding="async"></span>
+          <span class="lc-v-label">${esc(label)}</span></a></li>`).join('')}
+      </ul>
+    </section>${workData([w])}`;
+}
+
 export function logoCasePage(c, all) {
   const t = traceOf(c);
+  const w = works.find((x) => x.slug === c.work);
   const i = all.findIndex((x) => x.slug === c.slug), next = all[(i + 1) % all.length];
   const body = `
 <section class="cs-hero lc-hero" data-scene="title" data-still="0.2" style="--length: 150">
@@ -118,9 +136,9 @@ export function logoCasePage(c, all) {
 <article class="cs-body" data-scene="body" data-flow>
   <div class="frame wrap">
     <dl class="cs-facts">
-      <div><dt>For</dt><dd>${esc(c.name)}</dd></div>
+      ${c.client === false ? '' : `<div><dt>For</dt><dd>${esc(c.client || c.name)}</dd></div>`}
       <div><dt>Service</dt><dd>Logo Creation</dd></div>
-      <div><dt>Delivered</dt><dd>Logo mark and wordmark</dd></div>
+      <div><dt>Delivered</dt><dd>${esc(c.delivered || 'Logo mark and wordmark')}</dd></div>
     </dl>
     <section class="cs-sec"><h2>The idea</h2><p class="cs-big">${esc(c.idea)}</p></section>
     <section class="cs-sec"><h2>Palette</h2>
@@ -128,7 +146,7 @@ export function logoCasePage(c, all) {
         <li style="--c: ${t.bg}; --w: 1"><span class="lc-chip"></span><b>${t.bg.toUpperCase()}</b><span>Ground</span></li>
         ${t.palette.map((p) => `<li style="--c: ${p.hex}"><span class="lc-chip"></span><b>${p.hex.toUpperCase()}</b><span>${Math.max(1, Math.round(p.share * 100))}% of the mark</span></li>`).join('')}
       </ul>
-    </section>
+    </section>${versions(w)}
     <a class="cs-next" href="/case-studies/${next.slug}/"><span>Next case study</span><b>${esc(next.title)}</b></a>
   </div>
 </article>
