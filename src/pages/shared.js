@@ -29,7 +29,8 @@ const partWord = (w) => (w.media.every(([l]) => /^Interview/.test(l)) ? 'intervi
 /** "3 episodes", or '' for a single piece */
 export const workParts = (w) => (w.media.length > 1 ? `${w.media.length} ${partWord(w)}` : '');
 /** Without JavaScript a work opens where it lives (Drive, YouTube) or as a large image. */
-export const workHref = (w) => (w.kind === 'image' ? `/assets/img/work/full/${w.slug}.webp` : mediaUrl(w.media[0][1]));
+// an image opens in the in-page viewer (never as a bare file); a film or PDF opens where it lives
+export const workHref = (w) => (w.kind === 'image' ? `/work/?play=${w.slug}` : mediaUrl(w.media[0][1]));
 /** who it was for, unless the group already says it (a drawing in Drawings) */
 export const workCredit = (w) => (w.group.toLowerCase().startsWith(w.client.toLowerCase()) ? '' : w.client);
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);

@@ -901,8 +901,15 @@ html:not(.js) :is(.planner-label, .planner-sum, .planner-lines, .rush) { display
 html:not(.js) .masthead { background: var(--ink-0); }
 
 /* ================================================================== print (resources) */
+/* ---------- asset protection: the work can be looked at, not taken (with public/assets/js/protect.js; deterrents) ---------- */
+img, picture, video, canvas, svg image { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+img { pointer-events: none; }                        /* a click or long-press lands on the link or frame, never on the picture */
+.player img { pointer-events: auto; }                 /* the viewer's picture stays a target, so a click on it doesn't close the viewer */
+a:has(img), .cover, .lp-board { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
 @media print {
   @page { margin: 16mm; }
+  img, picture, video, canvas, iframe, .cover, .lp-board, .cs-figure, .card-art, [data-protect] { visibility: hidden !important; }
   html, body { background: #fff !important; color: #111 !important; }
   .masthead, .menu, .footer, .no-print, .skip, .gate, .cta-band { display: none !important; }
   [data-scene] { min-height: 0 !important; margin: 0 !important; }

@@ -67,6 +67,27 @@ On Pricing, a visitor ticks services, sets how many of each and can switch on ru
 
 The picks travel in the URL (`/contact/?services=logo-creation:2,video-editing:1&rush=1`), and both pages work the amounts out again from `src/data/pricing.js` (public/assets/js/quote.js). Changing a rate, the rush fee (`rushPct`) or the deposit (`depositPct`) there updates the planner, the contact form, the email and the "How budgets work" notes together. A service's "From ₱…" link on the Services page opens the planner with that service ticked.
 
+### Protecting the work
+
+The site makes the work hard to take (public/assets/js/protect.js, the "asset protection" styles in main.css, vercel.json):
+
+- **No image menu.** Right-click and long-press on the work show no "Save image" or "Copy image". A normal click still opens a piece.
+- **No dragging.** Images can't be dragged out of the page.
+- **Copying drops pictures.** A copied selection keeps only its text.
+- **No saving the page.** Ctrl/Cmd+S does nothing.
+- **Print Screen is wiped.** After the Print Screen key, the screenshot is cleared from the clipboard.
+- **No pictures in print.** Text pages such as the resources still print.
+- **No direct access to image files.** An image link opens the in-page viewer, never the bare file. A file opened on its own (pasted into the address bar, "open in new tab") goes to Work instead.
+- **No embedding elsewhere.** Other websites can't display the images (`Cross-Origin-Resource-Policy`).
+- **Not in image search.** The full-size views are marked `noindex`.
+- **Web resolution only.** Every image is published at 1,600 px or less.
+
+These are deterrents, not locks:
+- **Screenshots can't be blocked.** No website can stop a screenshot tool, screen recorder or phone camera.
+- **Files reach the device.** Anything shown has been sent to the visitor's device and can be pulled from the browser's developer tools.
+- **For more,** add a visible watermark.
+- **Films and PDFs** play from Google Drive. In each file's sharing settings, turn off "Viewers and commenters can see the option to download, print, and copy".
+
 ### Intro film and page backdrops
 
 - **The studio (Home, first scene):** a designer's black-and-gold studio at night (public/assets/js/gl/office.js), built in real-time 3D to the "Mysterious Graphic Designer" brief and its reference image. The opening shot matches the reference: the monitor in the left foreground, the empty executive chair centred, the drawing tablet on the right, the four gold-spined books and the polished gold anatomical skull at the front left, the mug of gold pens, the gold-framed artworks, the "Good design, good mood" print and the mood board behind. The lamp switches the room on as the page loads; from then on the scroll is the camera: past the skull, round the monitor's edge, into the screen where the JC is open on the artboard, the camera coming to rest with the JC centred and framed exactly as the 3D mark that follows (so the cut lands on the same spot, at the same size, on any screen shape). The studio is full-screen under the menu bar. The logo flares, its sparks assemble the 3D mark, which settles into the gold gate under the headline. Scroll back up and it all plays in reverse, on every visit. "Skip the studio" jumps to the headline; under reduced motion the studio is a still.

@@ -4,6 +4,7 @@ import { createReel } from '/assets/kit/reel.js';
 import { registerEases } from '/assets/kit/ease.js';
 import { typeFx } from '/assets/kit/type-fx.js';
 import { createDust } from '/assets/js/gl/dust.js';
+import '/assets/js/protect.js';   // the work can be looked at, not taken
 
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
