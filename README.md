@@ -12,8 +12,8 @@ no framework and no npm dependencies — `node build.mjs` renders every page int
 |---|---|---|
 | Home | `/` | Value proposition, the monogram lands in the pubmat's gold frame, the camera flies through the C into a rail of the nine services, selected work (plays in-page), process, journal, free checklist, CTAs |
 | Services | `/services/` | The reel: nine pinned scenes, each performing its own craft as you scroll, then a full service sheet |
-| Work | `/work/` | The studio's real work from the JJC Portfolio (51 pieces: documentaries, brand films, logo reveals, commissions, campus films, drawings, graphic design), filterable, every piece playable in-page (each logo opens its case study); the studio's own identity pieces under Studio |
-| Case Studies | `/case-studies/` + 10 pages | The eight logos, each replayed from its first sketch to the finished mark; the studio's own monogram and pubmat |
+| Work | `/work/` | The studio's real work from the JJC Portfolio (66 pieces: documentaries, brand films, logo reveals, commissions, campus films, logos, drawings, 3D, graphic design), filterable, every piece playable in-page (each logo opens its case study); the studio's own identity pieces under Studio |
+| Case Studies | `/case-studies/` + 22 pages | The 20 logos, each replayed from its first sketch to the finished mark; the studio's own monogram and pubmat |
 | Process | `/process/` | Six stages on a scroll-driven film strip + FAQ |
 | Pricing | `/pricing/` | Packages, the starting-rate planner (quantities, rush, an itemised estimate that goes with the inquiry), how budgets work |
 | Testimonials | `/testimonials/` | Client reviews (currently samples — see below) |
@@ -49,13 +49,13 @@ Every scene has a still version for `prefers-reduced-motion`, and every page is 
 
 Each logo in the portfolio has a case study (`/case-studies/<slug>/`, written in `src/data/logo-cases.js`). Its pinned scene replays the logo being made, scrubbed by the scroll (public/assets/js/pages/logo-case.js):
 
-1. **Sketch**: blue guides rule the board, then the pencil goes over the shapes twice.
+1. **Sketch**: blue guides rule the board, then the pencil draws the shapes: one firm line, a lighter second pass, short overshoots where lines meet at corners, and light hatching on the dark areas.
 2. **Illustration**: the outline is inked as pen-tool curves while their anchors and handles follow the pen, then the flat colours flood in.
 3. **Final**: the paper turns to the logo's own ground, the finished artwork lands, and a light passes over it.
 
 The three steps beside the board are buttons that jump to their stage. Under reduced motion they switch stages directly; without JavaScript the board shows the finished logo with all three texts.
 
-The drawing comes from the logo's own artwork. `scripts/trace-logos.cjs` traces each image into its outlines (cubic Béziers, the same kind of curves a designer draws), its colours and its palette, saved in `src/data/logo-traces/`. The sketch is that outline with a slight, repeatable hand wobble. That is why the board says "Replayed from the finished artwork": it shows how the mark is built, not the original scans.
+The drawing comes from the logo's own artwork. `scripts/trace-logos.cjs` traces each image into its outlines (cubic Béziers, the same kind of curves a designer draws), its colours and its palette, saved in `src/data/logo-traces/`. Its lines follow the real edges of the artwork, so the sketch stays accurate to the logo; the pencil look comes from how they are drawn, not from bending them: the second pass is the same line shifted by about a pixel, the overshoots and hatching sit on top, and a graphite grain (`public/assets/img/pencil-grain.png`) masks the whole layer. The randomness is seeded, so every visit draws the same sketch. That is why the board says "Replayed from the finished artwork": it shows how the mark is built, not the original scans.
 
 A logo with several versions in `portfolio.js` (Ideal Worx, the JL family, RO TUBIG…) replays its first version, and its page lists all of them under the palette (small copies in `public/assets/img/work/v/`); each opens large and watermarked in the player. `client: false` hides the "For" line where the brand is unnamed, and `delivered` replaces "Logo mark and wordmark".
 

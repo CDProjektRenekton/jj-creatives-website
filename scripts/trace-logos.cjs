@@ -3,10 +3,13 @@
 // Pipeline: background from the border → colours by k-means → each pixel unmixed against the background
 // (so anti-aliased edges give a true coverage) → marching squares contours → corners found → cubic Béziers
 // fitted to each run between corners (Schneider's algorithm).
+// The lines (sketched, then inked) are the edges of the artwork, each drawn once: near-identical colours count as
+// one, an edge shared by two colours is kept from the larger shape only, and a line survives only where the
+// artwork really changes colour across it (so gradients leave no seams). They are fitted more smoothly than the fills.
 // Run: npm i --no-save sharp && node scripts/trace-logos.cjs [slug…]   (sharp is only needed here, not by the site build;
 // with slugs, only those logos are traced). A logo with several versions is traced from its first (full/<slug>.webp).
 // To add a logo: put its artwork in public/assets/img/work/full/<slug>.webp, add it to LOGOS below (k = how many
-// colours it has), run this, then add its words to src/data/logo-cases.js.
+// colours it has; same = how close two colours must be to count as one for the lines, default SAME), run this, then add its words to src/data/logo-cases.js.
 const sharp = require('sharp'); const fs = require('fs');
 const site = require('path').join(__dirname, '..') + '/';
 const LOGOS = [
@@ -26,8 +29,8 @@ const LOGOS = [
   { slug: 'jl-brands', k: 3, lines: 'mask' },
   { slug: 'dragon-gaming', k: 7, lines: 'clusters' },
   { slug: 'ro-tubig', k: 7, lines: 'clusters' },
-  { slug: 'move-mwss-ro', k: 4, lines: 'clusters' },
-  { slug: 'eagle-emblem', k: 7, lines: 'mask' },
+  { slug: 'move-mwss-ro', k: 4, lines: 'clusters', same: 60 },   // two purples, and an orange-to-yellow gradient
+  { slug: 'eagle-emblem', k: 7, lines: 'clusters' },
   { slug: 'team-pusit', k: 3, lines: 'clusters' },
   { slug: 'high-noon-studios', k: 4, lines: 'clusters' },
   { slug: 'xeno', k: 3, lines: 'clusters' },
@@ -116,21 +119,32 @@ function contours(f, W, H, iso = 0.5) {
 }
 const area = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; };
 
-/* ---------- a loop → Bézier segments ---------- */
-function curves(loop, err = 0.7) {
-  // drop near-duplicate points, then smooth lightly (keeping corners)
+/* ---------- a loop (or an open run) → Bézier segments ---------- */
+function curves(loop, err = 0.7, closed = true, passes = 1) {
+  // drop near-duplicate points, then smooth lightly (keeping corners and the ends of an open run)
   let p = loop.filter((q, i) => i === 0 || dist2(q, loop[i - 1]) > 0.04);
   const n = p.length, K = 4;
-  const at = (i) => p[((i % n) + n) % n];
-  const ang = p.map((_, i) => { const a = norm(sub(at(i), at(i - K))), b = norm(sub(at(i + K), at(i))); return Math.acos(Math.max(-1, Math.min(1, dot(a, b)))); });
+  if (n < 2) return [];
+  const at = closed ? (i) => p[((i % n) + n) % n] : (i) => p[Math.max(0, Math.min(n - 1, i))];
+  const ang = p.map((_, i) => { if (!closed && (i < K || i > n - 1 - K)) return 0; const a = norm(sub(at(i), at(i - K))), b = norm(sub(at(i + K), at(i))); return Math.acos(Math.max(-1, Math.min(1, dot(a, b)))); });
   const corners = [];
-  for (let i = 0; i < n; i++) { if (ang[i] < 0.62) continue; let best = true; for (let j = -K; j <= K; j++) if (j && ang[((i + j) % n + n) % n] > ang[i]) best = false; if (best && (!corners.length || i - corners[corners.length - 1] > 2)) corners.push(i); }
+  for (let i = 0; i < n; i++) { if (ang[i] < 0.62) continue; let best = true; for (let j = -K; j <= K; j++) { const k = closed ? ((i + j) % n + n) % n : i + j; if (j && k >= 0 && k < n && ang[k] > ang[i]) best = false; } if (best && (!corners.length || i - corners[corners.length - 1] > 2)) corners.push(i); }
   const isC = new Set(corners);
-  p = p.map((q, i) => (isC.has(i) || isC.has((i + 1) % n) || isC.has((i - 1 + n) % n) ? q : mul(add(add(at(i - 1), at(i + 1)), mul(q, 2)), 0.25)));
+  if (!closed) { isC.add(0); isC.add(n - 1); }
+  for (let s = 0; s < passes; s++) p = p.map((q, i) => (isC.has(i) || isC.has((i + 1) % n) || isC.has((i - 1 + n) % n) ? q : mul(add(add(at(i - 1), at(i + 1)), mul(q, 2)), 0.25)));
   const ct = (i) => norm(sub(at(i + 1), at(i - 1)));
   const fwd = (i) => norm(sub(at(i + 2), at(i))), back = (i) => norm(sub(at(i - 2), at(i)));
-  const splits = corners.length ? corners : [0, Math.floor(n / 2)];
   const out = [];
+  if (!closed) {
+    const splits = [0, ...corners.filter((c) => c > 0 && c < n - 1), n - 1];
+    for (let s = 0; s + 1 < splits.length; s++) {
+      const a = splits[s], b = splits[s + 1], run = p.slice(a, b + 1);
+      if (run.length < 2) continue;
+      fit(run, isC.has(a) ? fwd(a) : ct(a), isC.has(b) ? back(b) : mul(ct(b), -1), err, out);
+    }
+    return out;
+  }
+  const splits = corners.length ? corners : [0, Math.floor(n / 2)];
   for (let s = 0; s < splits.length; s++) {
     const a = splits[s], b = splits[(s + 1) % splits.length] + (s + 1 === splits.length ? n : 0);
     const run = []; for (let i = a; i <= b; i++) run.push(at(i));
@@ -141,7 +155,36 @@ function curves(loop, err = 0.7) {
   return out;
 }
 const r1 = (v) => Math.round(v * 10) / 10;
-const pathOf = (segs) => segs.length ? `M${r1(segs[0][0][0])} ${r1(segs[0][0][1])}` + segs.map((b) => `C${r1(b[1][0])} ${r1(b[1][1])} ${r1(b[2][0])} ${r1(b[2][1])} ${r1(b[3][0])} ${r1(b[3][1])}`).join('') + 'Z' : '';
+const pathOf = (segs, closed = true) => segs.length ? `M${r1(segs[0][0][0])} ${r1(segs[0][0][1])}` + segs.map((b) => `C${r1(b[1][0])} ${r1(b[1][1])} ${r1(b[2][0])} ${r1(b[2][1])} ${r1(b[3][0])} ${r1(b[3][1])}`).join('') + (closed ? 'Z' : '') : '';
+const runLength = (p) => p.reduce((s, q, i) => (i ? s + len(sub(q, p[i - 1])) : 0), 0);
+
+/* ---------- the lines: every edge of the artwork once, only where its colour really changes ---------- */
+const EDGE = 40;      // the colour difference (RGB distance) across a line for it to count as an edge
+const SAME = 48;      // clusters closer than this are one colour (k-means splits flat colours in two)
+function edgeLines(cands, rgbAt) {   // cands: [{ l: loop points, a: area }]
+  const cell = 2, hash = new Map(), out = [];
+  const key = (x, y) => x + ',' + y;
+  const near = (p) => { const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const q of hash.get(key(cx + dx, cy + dy)) || []) if (dist2(p, q) < 4) return true; return false; };
+  const put = (p) => { const k = key(Math.floor(p[0] / cell), Math.floor(p[1] / cell)); (hash.get(k) || hash.set(k, []).get(k)).push(p); };
+  for (const c of cands.sort((a, b) => b.a - a.a)) {
+    const l = c.l, n = l.length;
+    const raw = l.map((p, i) => {
+      const t = norm(sub(l[(i + 2) % n], l[(i - 2 + n) % n])), nv = [-t[1], t[0]];
+      const c1 = rgbAt(p[0] + nv[0] * 1.6, p[1] + nv[1] * 1.6), c2 = rgbAt(p[0] - nv[0] * 1.6, p[1] - nv[1] * 1.6);   // just either side of the line
+      return Math.hypot(c1[0] - c2[0], c1[1] - c2[1], c1[2] - c2[2]) > EDGE && !near(p);
+    });
+    const keep = raw.map((_, i) => { let k = 0; for (let j = -2; j <= 2; j++) k += raw[(i + j + n) % n]; return k >= 3; });  // no flicker
+    l.forEach((p, i) => { if (keep[i]) put(p); });
+    if (keep.every(Boolean)) { out.push({ segs: curves(l, 1.5, true, 2), closed: true, a: c.a }); continue; }
+    const start = keep.indexOf(false); let run = [];
+    for (let s = 1; s <= n; s++) {
+      const i = (start + s) % n;
+      if (keep[i]) run.push(l[i]);
+      if ((!keep[i] || s === n) && run.length) { if (run.length >= 5 && runLength(run) >= 10) out.push({ segs: curves(run, 1.5, false, 2), closed: false, a: c.a }); run = []; }
+    }
+  }
+  return out.filter((t) => t.segs.length);
+}
 const hex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 
 function blur(f, W, H) { // 3×3 binomial
@@ -185,15 +228,25 @@ function blur(f, W, H) { // 3×3 binomial
     const counts = cents.map(() => 0); for (let i = 0; i < N; i++) if (label[i] >= 0 && alpha[i] > 0.5) counts[label[i]]++;
     const clusterLoops = cents.map((_, k) => { const m = new Float32Array(N); for (let i = 0; i < N; i++) if (label[i] === k) m[i] = alpha[i]; return traced(blur(m, W, H)); });
     const fills = cents.map((c, k) => ({ c: hex(c), n: counts[k], d: clusterLoops[k].map((t) => pathOf(t.segs)).join('') })).filter((f) => f.n > 0 && f.d).sort((a, b) => b.n - a.n);
-    // the lines that are sketched, then inked
-    const lineLoops = L.lines === 'mask' ? traced(alpha) : clusterLoops.flat();
-    lineLoops.sort((a, b) => { const ca = a.l.reduce((s, p) => s + p[0], 0) / a.l.length, cb = b.l.reduce((s, p) => s + p[0], 0) / b.l.length; return ca - cb; }); // drawn left to right
+    // the lines that are sketched, then inked: the silhouette ('mask') or the edge of every colour ('clusters'),
+    // near-identical colours merged, each edge once, big shapes first
+    const grp = cents.map((_, k) => k);
+    const root = (k) => (grp[k] === k ? k : (grp[k] = root(grp[k])));
+    cents.forEach((c, i) => cents.forEach((d, j) => { if (j > i && Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2]) < (L.same || SAME)) grp[root(j)] = root(i); }));
+    const groups = [...new Set(cents.map((_, k) => root(k)))];
+    const outline = (field) => contours(field, W, H).map((l) => ({ l, a: Math.abs(area(l)) })).filter((c) => c.a >= 16);
+    const cands = L.lines === 'mask' ? outline(alpha) : groups.flatMap((g) => { const m = new Float32Array(N); for (let i = 0; i < N; i++) if (label[i] >= 0 && root(label[i]) === g) m[i] = alpha[i]; return outline(blur(m, W, H)); });
+    const rgbAt = (x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; const q = (xx, yy) => px(yy * W + xx); const a = q(x0, y0), b = q(x0 + 1, y0), c = q(x0, y0 + 1), d = q(x0 + 1, y0 + 1); return [0, 1, 2].map((k) => (a[k] * (1 - fx) + b[k] * fx) * (1 - fy) + (c[k] * (1 - fx) + d[k] * fx) * fy); };
+    const lineSet = edgeLines(cands, rgbAt);
     const anchors = [];
-    for (const t of lineLoops) t.segs.forEach((b, i) => { const prev = t.segs[(i - 1 + t.segs.length) % t.segs.length]; anchors.push([b[0][0], b[0][1], prev[2][0], prev[2][1], b[1][0], b[1][1]].map(r1)); });
+    for (const t of lineSet) {
+      t.segs.forEach((b, i) => { const prev = t.closed ? t.segs[(i - 1 + t.segs.length) % t.segs.length] : t.segs[i - 1]; anchors.push([b[0][0], b[0][1], prev ? prev[2][0] : b[0][0], prev ? prev[2][1] : b[0][1], b[1][0], b[1][1]].map(r1)); });
+      if (!t.closed) { const b = t.segs[t.segs.length - 1]; anchors.push([b[3][0], b[3][1], b[2][0], b[2][1], b[3][0], b[3][1]].map(r1)); }
+    }
     let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (alpha[y * W + x] > 0.5) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     const total = counts.reduce((a, b) => a + b, 0);
     const palette = cents.map((c, k) => ({ hex: hex(c), share: +(counts[k] / total).toFixed(3) })).filter((p) => p.share > 0.015).sort((a, b) => b.share - a.share);
-    const out = { w: W, h: H, bg: hex(bg), box: [x0, y0, x1 - x0 + 1, y1 - y0 + 1], lines: lineLoops.map((t) => pathOf(t.segs)), anchors, fills: fills.map(({ c, d }) => ({ c, d })), palette };
+    const out = { w: W, h: H, bg: hex(bg), box: [x0, y0, x1 - x0 + 1, y1 - y0 + 1], lines: lineSet.map((t) => pathOf(t.segs, t.closed)), anchors, fills: fills.map(({ c, d }) => ({ c, d })), palette };
     const json = JSON.stringify(out);
     fs.writeFileSync(site + `src/data/logo-traces/${L.slug}.json`, json);
     console.log(cents.map((c, k) => hex(c) + ':' + counts[k]).join(' '));

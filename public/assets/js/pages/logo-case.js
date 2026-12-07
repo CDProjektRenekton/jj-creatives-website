@@ -1,5 +1,5 @@
 // A logo case study. The pinned "process" scene replays the logo being made, scrubbed by the scroll:
-//   01 Sketch        guides rule the board, the pencil goes over the shapes twice
+//   01 Sketch        guides rule the board, the pencil goes over the shapes twice, overshoots, shades the dark parts
 //   02 Illustration  the outline is inked with the pen, its anchors and handles follow the pen, the colour floods in
 //   03 Final         the paper becomes the logo's own ground, the finished artwork lands, a light passes over it
 // The three steps are buttons too: they scroll to their stage (or, under reduced motion, show it).
@@ -28,6 +28,8 @@ if (gsap && svg) {
   proc.fromTo($('.lp-guides > *'), off(1), { ...off(0), duration: 0.07, stagger: 0.012, ease: 'power1.inOut' }, 0)
     .fromTo($('.lp-sketch-a > path'), off(1), { ...off(0), duration: 0.09, stagger: { amount: 0.15 }, ease: 'power1.inOut' }, 0.04)
     .fromTo($('.lp-sketch-b > path'), off(1), { ...off(0), duration: 0.08, stagger: { amount: 0.1 }, ease: 'power1.inOut' }, 0.1)
+    .fromTo($('.lp-sketch-c > path'), { opacity: 0 }, { opacity: 1, duration: 0.02, stagger: { amount: 0.15 } }, 0.12)   // the overshoots, as each line ends
+    .fromTo($('.lp-hatch'), { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'power1.inOut' }, 0.21)                 // then the shading
   // 02 illustration: ink over the sketch, the pen's points follow, then flat colour
     .to('.lp-sketch', { opacity: 0.32, duration: 0.05 }, 0.31)
     .to('.lp-guides', { opacity: 0.35, duration: 0.05 }, 0.31)
