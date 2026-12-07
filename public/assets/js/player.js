@@ -5,6 +5,7 @@
 // the arrow keys step through the works on the page. ?play=<slug>&part=<n> opens a work directly.
 // The works come from the page's <script id="work-data"> (src/pages/shared.js, workData). Tiles are a[data-play].
 import { gsap, reduced } from '/assets/js/site.js';
+import { wmPattern } from '/assets/js/watermark.js';
 
 const ICON = {
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -54,6 +55,10 @@ export function initPlayer(ctx) {
   const parts = $('.player-parts'), note = $('.player-note'), openLink = $('.player-open');
   const steps = dlg.querySelectorAll('[data-step]');
   const fades = () => [$('.player-kicker'), $('.player-ctrl'), parts, note, openLink];
+  // the watermark over pictures (not films, which play in their own player)
+  const tpl = document.createElement('template');
+  tpl.innerHTML = `<svg class="player-mark" aria-hidden="true" focusable="false"><defs>${wmPattern('player-wm')}</defs><rect width="100%" height="100%" fill="url(#player-wm)"/></svg>`;
+  const mark = tpl.content.firstElementChild;
 
   let cur = null, part = 0, opener = null, busy = false;
 
@@ -94,6 +99,7 @@ export function initPlayer(ctx) {
     }
     el.addEventListener('load', () => frame.classList.remove('is-loading'), { once: true });
     frame.append(el);
+    if (w.kind !== 'video') frame.append(mark);
     parts.hidden = w.parts.length < 2;
     parts.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === part)));
     openLink.href = p.open;

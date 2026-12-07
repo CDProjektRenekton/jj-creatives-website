@@ -69,7 +69,7 @@ The picks travel in the URL (`/contact/?services=logo-creation:2,video-editing:1
 
 ### Protecting the work
 
-The site makes the work hard to take (public/assets/js/protect.js, the "asset protection" styles in main.css, vercel.json):
+The site makes the work hard to take (public/assets/js/protect.js, public/assets/js/watermark.js, the "asset protection" styles in main.css, vercel.json):
 
 - **No image menu.** Right-click and long-press on the work show no "Save image" or "Copy image". A normal click still opens a piece.
 - **No dragging.** Images can't be dragged out of the page.
@@ -81,11 +81,12 @@ The site makes the work hard to take (public/assets/js/protect.js, the "asset pr
 - **No embedding elsewhere.** Other websites can't display the images (`Cross-Origin-Resource-Policy`).
 - **Not in image search.** The full-size views are marked `noindex`.
 - **Web resolution only.** Every image is published at 1,600 px or less.
+- **A watermark.** A faint "JJ CREATIVES" pattern runs across every picture in the full-size viewer, and across the logo on each case-study board from the colour stage on. Films are left clean. To change its wording, size or strength, edit public/assets/js/watermark.js.
 
 These are deterrents, not locks:
-- **Screenshots can't be blocked.** No website can stop a screenshot tool, screen recorder or phone camera.
+- **Screenshots can't be blocked.** No website can stop a screenshot tool, screen recorder or phone camera. A screenshot of a full-size view carries the watermark.
 - **Files reach the device.** Anything shown has been sent to the visitor's device and can be pulled from the browser's developer tools.
-- **For more,** add a visible watermark.
+- **The repository holds the files.** Every image is in this repository. Keep the GitHub repository private, or anyone can download the originals from it.
 - **Films and PDFs** play from Google Drive. In each file's sharing settings, turn off "Viewers and commenters can see the option to download, print, and copy".
 
 ### Intro film and page backdrops
@@ -152,7 +153,8 @@ src/crafts.js          markup for the nine service performances
 src/covers.js          SVG covers for the studio's own pieces
 src/monogram.js        the JC monogram rebuilt as vector geometry from Logo.jpg
 public/assets/css/     styles
-public/assets/js/      site wiring, crafts.js (performances), player.js (the in-page player), pages/*.js
+public/assets/js/      site wiring, crafts.js (performances), player.js (the in-page player), quote.js (the planner's sums),
+                       protect.js and watermark.js (asset protection), pages/*.js
 public/assets/kit/     Cinematic UI kit (reel, type-fx, ease, grade) — MIT
 public/assets/img/     service photos from the pubmat, the work's thumbnails, share image, icons
 scripts/               serve.mjs (local server), trace-logos.cjs (logo artwork → case-study drawing; needs sharp)

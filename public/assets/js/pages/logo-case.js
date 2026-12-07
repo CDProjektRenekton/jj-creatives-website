@@ -31,6 +31,7 @@ if (gsap && svg) {
     .fromTo($('.lp-ink > path'), off(1), { ...off(0), duration: 0.08, stagger: { amount: 0.13 }, ease: 'power1.inOut' }, 0.32)
     .fromTo(svg.querySelector('.lp-sweep'), { attr: { width: 0 } }, { attr: { width: vb.width }, duration: 0.2, ease: 'power1.inOut' }, 0.33)
     .fromTo($('.lp-fills > path'), { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: { amount: 0.03 } }, 0.54)
+    .fromTo('.lp-wm', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.54)   // the watermark comes with the colour
     .to(['.lp-sketch', '.lp-guides'], { opacity: 0, duration: 0.05 }, 0.56)
     .to('.lp-pen', { opacity: 0, duration: 0.05 }, 0.6)
   // 03 final: the paper turns to the logo's ground, the artwork lands, the light crosses it

@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { page, esc } from '../layout.js';
 import { ctaBand } from './shared.js';
+import { wmPattern } from '../../public/assets/js/watermark.js';
 
 const PHASES = ['Sketch', 'Illustration', 'Final'];
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -59,6 +60,7 @@ function artboard(c, t) {
   <defs>
     <clipPath id="lp-sweep"><rect class="lp-sweep" x="${r1(x)}" y="${r1(y)}" width="0" height="${r1(h)}"/></clipPath>
     <clipPath id="lp-shape">${t.fills.map((_, i) => `<use href="#lp-f${i}"/>`).join('')}</clipPath>
+    ${wmPattern('lp-wm', u)}
     <linearGradient id="lp-sheen-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   </defs>
   <rect class="lp-ground" x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="${t.bg}"/>
@@ -76,6 +78,7 @@ function artboard(c, t) {
   </g>
   <image class="lp-final" href="/assets/img/work/full/${c.work}.webp" x="0" y="0" width="${t.w}" height="${t.h}" preserveAspectRatio="none"/>
   <g clip-path="url(#lp-shape)"><rect class="lp-sheen" x="${r1(x - w * 0.4)}" y="${r1(y)}" width="${r1(w * 0.4)}" height="${r1(h)}" fill="url(#lp-sheen-g)"/></g>
+  <rect class="lp-wm" x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="url(#lp-wm)"/>
 </svg>`;
 }
 
