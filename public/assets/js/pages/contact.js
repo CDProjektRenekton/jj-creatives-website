@@ -1,5 +1,7 @@
 // Contact: a plain form that writes the inquiry into an email (no third-party form service), plus Manila time.
+// A quote from the pricing planner (?services=slug:qty,…&rush=1) shows above the form and goes into the email.
 import { boot, start, titleScene } from '/assets/js/site.js';
+import { peso, rateData, readQuote, quoteQuery, priceQuote, quoteText } from '/assets/js/quote.js';
 
 const ctx = boot();
 if (ctx) titleScene(ctx);
@@ -11,14 +13,35 @@ const resultText = form.querySelector('[data-result-text]');
 const select = form.querySelector('#f-service');
 const msg = form.querySelector('#f-msg');
 
-// prefill from links like /contact/?service=video-editing, ?package=signature, ?services=a,b&estimate=9000, ?ref=project
+// prefill from links like /contact/?service=video-editing, ?package=signature, ?services=logo-creation:2,…&rush=1, ?ref=project
 const qs = new URLSearchParams(location.search);
 const svc = qs.get('service') || (qs.get('package') ? `package-${qs.get('package')}` : '');
 if (svc && [...select.options].some((o) => o.value === svc)) select.value = svc;
-if (qs.get('services')) {
-  select.value = 'other';
-  const names = qs.get('services').split(',').map((s) => [...select.options].find((o) => o.value === s)?.textContent).filter(Boolean);
-  msg.value = `Services I am interested in: ${names.join(', ')}.${qs.get('estimate') ? ` Planner estimate: from ₱${Number(qs.get('estimate')).toLocaleString('en-PH')}.` : ''}\n\n`;
+
+// the planner's quote: shown above the form, it picks the service and the budget range, and goes into the email
+const data = rateData();
+const picked = readQuote(qs, data.rates);
+const quote = picked.items.length ? priceQuote(picked, data) : null;
+if (quote) {
+  const card = form.querySelector('[data-quote]');
+  const ul = card.querySelector('[data-quote-lines]');
+  const line = (texts, cls) => {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    for (const t of texts) { const s = document.createElement('span'); s.textContent = t; li.append(s); }
+    ul.append(li);
+  };
+  quote.lines.forEach((l) => line([l.title, `× ${l.qty}`, peso(l.amount)]));
+  if (quote.rush) line(['Rush fee', `+${data.rushPct}%`, peso(quote.rushFee)], 'is-rush');
+  card.querySelector('[data-quote-total]').textContent = peso(quote.total);
+  card.querySelector('[data-quote-note]').textContent = `Starting rates. A ${data.depositPct}% deposit (${peso(quote.deposit)} on this estimate) books your dates once the exact quote is agreed.`;
+  card.querySelector('[data-quote-edit]').href = `/pricing/?${quoteQuery(quote)}#rates`;
+  card.hidden = false;
+  select.value = quote.lines.length === 1 ? quote.lines[0].slug : 'other';
+  const budget = form.querySelector('#f-budget');
+  const range = [...budget.querySelectorAll('option[data-up-to]')].find((o) => o.dataset.upTo === 'any' || quote.total < +o.dataset.upTo);
+  if (range) budget.value = range.value;
+  msg.placeholder = 'What it is for, where it will be used, and anything you already have.';
 }
 if (qs.get('ref')) msg.value = `I would like something like your "${qs.get('ref').replace(/-/g, ' ')}" project.\n\n`;
 
@@ -64,6 +87,7 @@ form.addEventListener('submit', (e) => {
     f.budget ? `Budget: ${f.budget}` : '',
     f.deadline ? `Deadline: ${f.deadline}` : '',
     '',
+    ...(quote ? [quoteText(quote, data), ''] : []),
     f.message.trim(),
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
   resultText.textContent = `To: ${EMAIL}\nSubject: ${subject}\n\n${body}`;

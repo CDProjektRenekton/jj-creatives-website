@@ -34,7 +34,7 @@ function serviceScene(s, i) {
       <p class="svc-who"><b>For</b> ${esc(s.who)}</p>
       <div class="actions">
         <a class="btn btn-gold btn-sm" href="/contact/?service=${s.slug}">Book ${esc(s.title.toLowerCase())}</a>
-        <a class="link-arrow" href="/pricing/#rates">From ${fmt(rate.from)}</a>
+        <a class="link-arrow" href="/pricing/?services=${s.slug}#rates">From ${fmt(rate.from)}</a>
       </div>
       ${keys}
     </div>

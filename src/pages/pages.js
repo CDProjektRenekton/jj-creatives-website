@@ -2,7 +2,15 @@ import { page, titleCard, esc, lines, contact } from '../layout.js';
 import { monogram } from '../monogram.js';
 import { site } from '../data/site.js';
 import { services, serviceBySlug } from '../data/services.js';
-import { packages, rates, budgetNotes, fmt, currency } from '../data/pricing.js';
+import { packages, rates, budgetNotes, fmt, rushPct, depositPct } from '../data/pricing.js';
+
+/** The starting rates as JSON for the planner and the contact form (public/assets/js/quote.js reads it). */
+const rateData = () => `<script type="application/json" id="rate-data">${JSON.stringify({
+  rates: Object.fromEntries(services.map((s) => [s.slug, { title: s.title, from: rates[s.slug].from, unit: rates[s.slug].unit }])),
+  rushPct, depositPct,
+}).replace(/</g, '\\u003c')}</script>`;
+const MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8"/></svg>';
+const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.8"/></svg>';
 import { steps, faqs } from '../data/process.js';
 import { testimonials } from '../data/testimonials.js';
 import { ctaBand } from './shared.js';
@@ -71,24 +79,45 @@ ${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: 'Clear prices,|fixed
   <div class="frame wrap">
     <div class="planner-head">
       <h2 class="display-2">Starting rates</h2>
-      <p>Tick what you need to see a starting estimate. Final prices depend on length, detail and deadline; you will get an exact quote.</p>
+      <p>Tick what you need and set how many, to see a starting estimate. Final prices depend on length, detail and deadline; you will get an exact quote.</p>
     </div>
     <form class="planner-form" data-planner>
       <fieldset>
         <legend class="sr-only">Services</legend>
-        ${services.map((s) => `<label class="rate-row">
-          <input type="checkbox" name="svc" value="${s.slug}" data-from="${rates[s.slug].from}">
-          <span class="rate-box" aria-hidden="true"></span>
-          <span class="rate-name">${s.title}</span>
-          <span class="rate-unit">${rates[s.slug].unit}</span>
-          <span class="rate-price">from ${fmt(rates[s.slug].from)}</span>
-        </label>`).join('')}
+        ${services.map((s) => `<div class="rate-row" data-row="${s.slug}">
+          <label class="rate-main">
+            <input type="checkbox" name="svc" value="${s.slug}" data-from="${rates[s.slug].from}">
+            <span class="rate-box" aria-hidden="true"></span>
+            <span class="rate-name">${s.title}</span>
+            <span class="rate-unit">${rates[s.slug].unit}</span>
+            <span class="rate-price">from ${fmt(rates[s.slug].from)}</span>
+          </label>
+          <div class="rate-more"><div class="rate-more-in">
+            <span class="qty-label" id="q-${s.slug}">How many</span>
+            <span class="qty" data-qty="${s.slug}">
+              <button type="button" data-step="-" aria-label="One fewer">${MINUS}</button>
+              <input type="number" inputmode="numeric" min="1" max="99" step="1" value="1" name="qty-${s.slug}" aria-labelledby="q-${s.slug}" aria-describedby="u-${s.slug}">
+              <button type="button" data-step="+" aria-label="One more">${PLUS}</button>
+            </span>
+            <span class="sr-only" id="u-${s.slug}">${rates[s.slug].unit}, ${s.title}</span>
+            <span class="rate-line" data-line></span>
+          </div></div>
+        </div>`).join('')}
       </fieldset>
-      <div class="planner-total" aria-live="polite">
-        <span>Estimated starting total</span>
-        <output class="planner-sum" data-sum>${currency}0</output>
+      <div class="planner-total" id="planner-total">
+        <span class="planner-label">Estimated starting total</span>
+        <output class="planner-sum" data-sum>₱0</output>
+        <ul class="planner-lines" data-lines><li class="planner-empty">Tick a service to start.</li></ul>
+        <label class="rush">
+          <input type="checkbox" name="rush">
+          <span class="rush-switch" aria-hidden="true"></span>
+          <span class="rush-text">Rush, under 72 hours <b>+${rushPct}%</b></span>
+        </label>
+        <p class="planner-deposit" data-deposit>A ${depositPct}% deposit books your dates.</p>
         <a class="btn btn-gold" href="/contact/" data-planner-cta>Get an exact quote</a>
+        <p class="sr-only" aria-live="polite" data-said></p>
       </div>
+      <a class="planner-dock" href="#planner-total" data-dock aria-hidden="true" tabindex="-1"><span>Estimate</span><b data-dock-sum>₱0</b><i>See the quote</i></a>
     </form>
   </div>
 </section>
@@ -100,7 +129,8 @@ ${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: 'Clear prices,|fixed
     </dl>
   </div>
 </section>
-${ctaBand('Have a budget in mind?', 'Tell me the range and the goal. You will get the strongest option that fits it.')}`;
+${ctaBand('Have a budget in mind?', 'Tell me the range and the goal. You will get the strongest option that fits it.')}
+${rateData()}`;
   return page({
     path: '/pricing/',
     title: 'Pricing & Packages',
@@ -204,13 +234,19 @@ ${ctaBand()}`;
 
 /* ------------------------------------------------------------------ Contact */
 export function contactPage() {
-  const budgets = ['Under ₱5,000', '₱5,000 – ₱15,000', '₱15,000 – ₱30,000', '₱30,000 – ₱60,000', 'Over ₱60,000', 'Not sure yet'];
+  const budgets = [['Under ₱5,000', 5000], ['₱5,000 – ₱15,000', 15000], ['₱15,000 – ₱30,000', 30000], ['₱30,000 – ₱60,000', 60000], ['Over ₱60,000', Infinity], ['Not sure yet']];
   const body = `
 ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', lede: 'Tell me what you are making. You will get a reply with questions, a plan and a fixed quote.' })}
 <section class="contact" data-scene="contact" data-flow>
   <div class="frame wrap">
     <div class="contact-grid">
       <form class="inquiry" data-inquiry novalidate>
+        <div class="quote-card field-wide" data-quote hidden>
+          <div class="quote-head"><h2>Your planner estimate</h2><a class="link-arrow" href="/pricing/#rates" data-quote-edit>Change it</a></div>
+          <ul class="quote-lines" data-quote-lines></ul>
+          <p class="quote-total"><span>Estimated starting total</span><b data-quote-total></b></p>
+          <p class="quote-note" data-quote-note></p>
+        </div>
         <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="f-phone">Phone or Viber <span>(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -223,7 +259,7 @@ ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', l
           </select>
         </div>
         <div class="field"><label for="f-budget">Budget range</label>
-          <select id="f-budget" name="budget"><option value="">Choose a range</option>${budgets.map((b) => `<option>${b}</option>`).join('')}</select>
+          <select id="f-budget" name="budget"><option value="">Choose a range</option>${budgets.map(([b, upTo]) => `<option${upTo ? ` data-up-to="${upTo === Infinity ? 'any' : upTo}"` : ''}>${b}</option>`).join('')}</select>
         </div>
         <div class="field"><label for="f-date">Deadline <span>(optional)</span></label><input id="f-date" name="deadline" type="date"></div>
         <div class="field field-wide"><label for="f-msg">About the project</label><textarea id="f-msg" name="message" rows="6" required placeholder="What it is, where it will be used, anything you already have."></textarea></div>
@@ -255,7 +291,8 @@ ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', l
       </aside>
     </div>
   </div>
-</section>`;
+</section>
+${rateData()}`;
   return page({
     path: '/contact/',
     title: 'Contact',

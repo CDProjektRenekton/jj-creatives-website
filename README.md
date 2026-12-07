@@ -15,7 +15,7 @@ no framework and no npm dependencies — `node build.mjs` renders every page int
 | Work | `/work/` | The studio's real work from the JJC Portfolio (51 pieces: documentaries, brand films, logo reveals, commissions, campus films, drawings, graphic design), filterable, every piece playable in-page (each logo opens its case study); the studio's own identity pieces under Studio |
 | Case Studies | `/case-studies/` + 10 pages | The eight logos, each replayed from its first sketch to the finished mark; the studio's own monogram and pubmat |
 | Process | `/process/` | Six stages on a scroll-driven film strip + FAQ |
-| Pricing | `/pricing/` | Packages, starting rates with a live estimate planner, how budgets work |
+| Pricing | `/pricing/` | Packages, the starting-rate planner (quantities, rush, an itemised estimate that goes with the inquiry), how budgets work |
 | Testimonials | `/testimonials/` | Client reviews (currently samples — see below) |
 | Journal | `/journal/` + 4 articles | Guides and design breakdowns |
 | Resources | `/resources/` + 3 printable tools | Brand checklist, logo file guide, video brief template |
@@ -61,6 +61,12 @@ To add a logo case study:
 2. Add it to the tracer's list and run the tracer.
 3. Add its words to `logo-cases.js`.
 
+### The pricing planner
+
+On Pricing, a visitor ticks services, sets how many of each and can switch on rush. The total rolls up on the odometer, the estimate is itemised beside it with the deposit, and on phones the total stays docked at the bottom while the list is in view. "Get an exact quote" opens Contact with the estimate above the form, the service and budget range filled in, and the itemised estimate written into the email. "Change it" goes back with the same picks.
+
+The picks travel in the URL (`/contact/?services=logo-creation:2,video-editing:1&rush=1`), and both pages work the amounts out again from `src/data/pricing.js` (public/assets/js/quote.js). Changing a rate, the rush fee (`rushPct`) or the deposit (`depositPct`) there updates the planner, the contact form, the email and the "How budgets work" notes together. A service's "From ₱…" link on the Services page opens the planner with that service ticked.
+
 ### Intro film and page backdrops
 
 - **The studio (Home, first scene):** a designer's black-and-gold studio at night (public/assets/js/gl/office.js), built in real-time 3D to the "Mysterious Graphic Designer" brief and its reference image. The opening shot matches the reference: the monitor in the left foreground, the empty executive chair centred, the drawing tablet on the right, the four gold-spined books and the polished gold anatomical skull at the front left, the mug of gold pens, the gold-framed artworks, the "Good design, good mood" print and the mood board behind. The lamp switches the room on as the page loads; from then on the scroll is the camera: past the skull, round the monitor's edge, into the screen where the JC is open on the artboard, the camera coming to rest with the JC centred and framed exactly as the 3D mark that follows (so the cut lands on the same spot, at the same size, on any screen shape). The studio is full-screen under the menu bar. The logo flares, its sparks assemble the 3D mark, which settles into the gold gate under the headline. Scroll back up and it all plays in reverse, on every visit. "Skip the studio" jumps to the headline; under reduced motion the studio is a still.
@@ -79,7 +85,7 @@ All words, prices and lists live in `src/data/`:
 |---|---|
 | `site.js` | Name, email, phone/Viber, country, time zone, **social links** |
 | `services.js` | The nine services (text from the pubmat), who each is for, deliverables |
-| `pricing.js` | Packages, starting rates, budget policies |
+| `pricing.js` | Packages, starting rates, rush fee and deposit (percent), budget policies |
 | `portfolio.js` | The real work: title, client, group, note, and where each part lives (Google Drive or YouTube) |
 | `projects.js` | The studio's own pieces (shown under Studio on Work) |
 | `logo-cases.js` | The logo case studies: the idea and the three stages, per logo |

@@ -56,11 +56,15 @@ export const rates = {
   '3d-modelling': { from: 5000, unit: 'per model' },
 };
 
+// The planner's rush option and the deposit that books a slot, both in percent.
+export const rushPct = 30;
+export const depositPct = 50;
+
 export const budgetNotes = [
   { title: 'A fixed quote first', text: 'Every project starts with a written scope and a quote. Work begins only when you approve it.' },
-  { title: 'Deposit books the slot', text: 'A 50% down payment reserves your dates. The balance is settled before final files are released.' },
+  { title: 'Deposit books the slot', text: `A ${depositPct}% down payment reserves your dates. The balance is settled before final files are released.` },
   { title: 'Two revision rounds included', text: 'Each package includes two rounds of changes. Anything beyond that is quoted before it is done.' },
-  { title: 'Rush work', text: 'Need it in under 72 hours? Rush jobs are possible when the schedule allows, with a 30% rush fee.' },
+  { title: 'Rush work', text: `Need it in under 72 hours? Rush jobs are possible when the schedule allows, with a ${rushPct}% rush fee.` },
   { title: 'Travel for shoots', text: 'Drone and on-site work outside the area includes travel and lodging at cost, agreed up front.' },
   { title: 'Not sure what you need?', text: 'Send your budget range and goal. You will get the best option that fits it, or an honest no.' },
 ];
