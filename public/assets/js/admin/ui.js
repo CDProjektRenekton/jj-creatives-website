@@ -58,7 +58,7 @@ export async function api(op, { body, params = {}, raw = false } = {}) {
   const qs = new URLSearchParams({ op, ...params });
   let res;
   try {
-    res = await fetch(`/api/admin?${qs}`, {
+    res = await fetch(`/api/admin/?${qs}`, {
       method: body ? 'POST' : 'GET',
       headers: { 'x-jjc-admin': '1', ...(body && { 'content-type': 'application/json' }) },
       body: body ? JSON.stringify(body) : undefined,

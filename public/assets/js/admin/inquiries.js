@@ -51,7 +51,7 @@ export async function inquiriesList(main) {
       h('div', {}, h('h1', {}, 'Inquiries'), h('p', {}, 'Everyone who sent the contact form. Move each one along as the project goes: contacted, quoted, booked, delivered.')),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => inquiriesList(main) }, 'Refresh'),
-        h('a', { class: 'btn', href: '/api/admin?op=export', download: '' }, 'Export CSV'))),
+        h('a', { class: 'btn', href: '/api/admin/?op=export', download: '' }, 'Export CSV'))),
     h('div', { class: 'toolbar' }, h('div', { class: 'grow' }, h('input', { class: 'search', type: 'search', placeholder: 'Search names, emails, messages, notes', 'aria-label': 'Search inquiries', oninput: (e) => { q = e.target.value.toLowerCase(); draw(); } }))),
     h('div', { class: 'toolbar' }, chips),
     rows);

@@ -76,7 +76,7 @@ const sent = form.querySelector('[data-sent]');
  * has something to fix; false when the server cannot take it (then the email app opens instead). */
 async function post(f, service) {
   try {
-    const res = await fetch('/api/inquiry', {
+    const res = await fetch('/api/inquiry/', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
