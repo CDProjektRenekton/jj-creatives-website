@@ -1,7 +1,8 @@
 import { covers } from '../covers.js';
+import { pages } from '../data/pages.js';
 import { esc } from '../layout.js';
 import { mediaUrl, embedUrl } from '../data/portfolio.js';
-import shapes from '../data/portfolio-media.json' with { type: 'json' };
+import shapes from '../content/work-media.json' with { type: 'json' };
 
 /** The cover of a project or case study: an SVG drawing from covers.js, or an image. */
 export function coverHtml(item, { eager = false } = {}) {
@@ -10,7 +11,7 @@ export function coverHtml(item, { eager = false } = {}) {
   return `<span class="cover"><img src="${c.img}" alt="${esc(c.alt || item.title)}" loading="${eager ? 'eager' : 'lazy'}"></span>`;
 }
 
-export const ctaBand = (title = 'Have a project in mind?', text = 'Send a few lines about it. You will get a reply with questions, a plan and a fixed quote.') => `
+export const ctaBand = (title = pages.cta.title, text = pages.cta.text) => `
 <section class="cta-band" data-scene="cta" data-flow>
   <div class="frame wrap">
     <h2 class="display-2">${title}</h2>

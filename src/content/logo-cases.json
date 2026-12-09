@@ -1,0 +1,256 @@
+[
+  {
+    "slug": "pinguin",
+    "work": "logo-pinguin",
+    "name": "Pinguin",
+    "lede": "A lower-case wordmark whose two i’s are penguins.",
+    "idea": "The picture was already in the name. A lower-case i stands like a penguin: a tall body with a round head on top. Pinguin has two of them, so the logo is simply the word, with a beak and an eye cut into each i and the two dots set in orange, the only colour in the mark.",
+    "phases": [
+      "The sketches start with the letters, not the bird: how little does an i need before it reads as a penguin? A notch for the beak and a dot for the eye are enough. Both penguins face the same way, so the word still reads as one line.",
+      "In vector the letters are drawn to one rounded weight, the p, n, g and u built from the same bowl. The beaks and eyes are cut out of the stems as negative space, so each penguin stays a single black shape.",
+      "Black for the word, orange for the two dots. The penguins are cut out of the letters rather than drawn on top of them, so they survive one-colour printing and the size of a profile picture."
+    ]
+  },
+  {
+    "slug": "ag-studio",
+    "work": "logo-ag-studio",
+    "name": "AG Studio",
+    "lede": "An A and a G drawn in one squared stroke and woven together inside an app-icon square.",
+    "idea": "AG Studio needed a mark that works as an icon first. The A and the G are drawn with the same squared stroke and threaded through each other, the A picked out in yellow, inside a rounded black square that drops straight into a profile picture or an app tile.",
+    "phases": [
+      "The sketches test how two letters can share their strokes. Every turn is a right angle, so the pair reads like one continuous path, closer to a maze or a circuit than to two letters set side by side.",
+      "In vector everything snaps to one grid and one stroke width, with the corners softened. The square’s corner radius matches the turns of the strokes, so the letters and their container belong to the same family.",
+      "Black, white and one yellow. The yellow is kept for the A, so the eye finds the first letter first, and the wide geometric wordmark underneath repeats the mark’s flat, squared ends."
+    ]
+  },
+  {
+    "slug": "phoenix",
+    "work": "logo-phoenix-vrar",
+    "name": "Phoenix VR/AR Lab",
+    "lede": "A phoenix drawn as one sweep of fire, for a VR and AR lab.",
+    "idea": "A phoenix is a bird of fire that rises again: a fitting sign for a lab that builds new worlds. The bird is one continuous sweep, wing into body into tail, with trails of dots that read both as sparks and as the points of a digital image.",
+    "phases": [
+      "The sketches look for the gesture first: one S-shaped stroke that is both the wing and the body, the head turned up at the end of it. The tail feathers curl into flame tips, and the dots follow the curves like embers.",
+      "In vector the sweep is rebuilt from a few long curves so its edges stay smooth at any size. Each feather is its own shape, so the colour can travel through them one by one.",
+      "The colour runs from yellow through orange and red to deep magenta, the order of a flame from its tip to its root. The wordmark is a heavy grey italic, steady beside the movement of the bird."
+    ]
+  },
+  {
+    "slug": "rc-zenith",
+    "work": "logo-rc-zenith",
+    "name": "RC Zenith",
+    "lede": "The initials R and C written as one gesture through a sphere.",
+    "idea": "The zenith is the highest point of the sky. The mark is a round, sun-like form with the initials R and C carved through it, written quickly as if by brush, so the monogram feels made by hand rather than set from a font.",
+    "phases": [
+      "The sketches are brush gestures: an R and a C drawn fast, then fitted inside a circle until the letters and the circle share the same outer edge.",
+      "In vector the letters become cut-outs, so the sphere and the initials are one shape. The circle is kept a little irregular, like a pressed seal, to stay in tune with the brush strokes inside it.",
+      "The colour runs from pink at the upper left to violet-blue at the lower right, like light crossing a sphere. The name below carries the same gradient in a rounded, friendly sans."
+    ]
+  },
+  {
+    "slug": "spectre",
+    "work": "logo-spectre",
+    "name": "SPECTRE",
+    "lede": "A spectre built from layered ribbons of colour, for a web development studio.",
+    "idea": "A spectre is a ghost, and the ghost in a website is its code: unseen, but it moves everything on the page. The figure is a tall hooded form made of overlapping ribbons, like the layers of a design file or the panels of a screen.",
+    "phases": [
+      "The sketches start from a simple silhouette, a rounded head and a flowing hem, and then split it into folds that wrap around one another.",
+      "In vector each fold becomes its own shape, layered from back to front. The light comes from inside the figure, so the inner folds are the warmest.",
+      "Purple at the edges, orange and pink at the core. The wordmark is a heavy, slanted capital that leans forward, with a small, widely spaced line underneath for what the studio does."
+    ]
+  },
+  {
+    "slug": "tampai",
+    "work": "logo-tampai",
+    "name": "Tampai",
+    "lede": "The name shaped into a round form, split in two and held between red chopsticks.",
+    "idea": "The logo says food before it is read. The name is split into two halves, tam above and pai below, each curved to follow one round outline, with a pair of red chopsticks between them, mid-bite.",
+    "phases": [
+      "The sketches fit the letters to a circle: tam along the top, pai along the bottom, the chopsticks slanting across so the gap between the two halves becomes the bite.",
+      "In vector the letters are drawn heavy and rounded so they fill the curve, and the chopsticks taper like real ones. Three short strokes beside them add the snap.",
+      "Warm gold for tam, green for pai, red for the chopsticks, all on cream. The colours stay clear of each other, so the two halves read as separate words and the whole still reads as one shape."
+    ]
+  },
+  {
+    "slug": "arky",
+    "work": "logo-arky",
+    "name": "ARKY",
+    "lede": "A port services mark whose anchor ends in a whale’s tail.",
+    "idea": "For a port and allied services company the anchor is the obvious sign, so it is given a second meaning: its arms curl into the tail of a whale diving below the line. Harbour and open sea, in one symbol at the end of the name.",
+    "phases": [
+      "The sketches work on the join: where the anchor’s arms meet the tail, and how far the flukes can curl before the anchor stops reading as an anchor.",
+      "In vector the name is set in a heavy serif with bracketed feet, steady like a ship’s nameplate, and the anchor is drawn to stand on the same baseline as the letters.",
+      "Harbour blue for the name and the tail, coral for the anchor and the company line, white for the services line. On black, the two colours read like signal lights."
+    ]
+  },
+  {
+    "slug": "ykra",
+    "work": "logo-ykra",
+    "name": "YKRA",
+    "lede": "A Y folded from one continuous band.",
+    "idea": "The initial is drawn as a single folded strip, like a ribbon or a bent steel bar, so the letter has depth without any shading. The open ends of the band leave small gaps that make the letter feel engineered and light.",
+    "phases": [
+      "The sketches test folds on the diagonal: both arms meet the stem at the same slope, and the band turns back on itself at each end.",
+      "In vector every edge follows one of two angles and one band width, so the folds line up exactly. The wordmark is drawn wide and square to match the geometry of the Y.",
+      "A cool gradient from cyan to steel on the Y, the wordmark in a deeper steel blue, both on black: a technical, exact palette."
+    ]
+  },
+  {
+    "slug": "create-unlocked",
+    "work": "create-unlocked",
+    "name": "Create Unlocked",
+    "lede": "A cube opened at one corner, with the name on its face.",
+    "idea": "Creativity as something kept locked until you open it. The mark is a cube seen from above, wrapped in a heavy navy frame that breaks open on one side, and the name sits on the cube’s own face, tilted with it, so the word belongs to the object.",
+    "phases": [
+      "The sketches start from an isometric cube: three faces, one corner pointing at the viewer. The frame around it is drawn as a hexagon, then opened on the right, as if the cube had just been let out.",
+      "In vector the frame becomes one heavy stroke with rounded ends, and the cube’s faces are flat planes of grey, lighter on top, so it reads as solid without any shading.",
+      "Navy for the frame, two greys for the cube, and the name in a narrow, hand-drawn style on the right face: CREATE in capitals, unlocked smaller beneath it."
+    ]
+  },
+  {
+    "slug": "ideal-worx",
+    "work": "ideal-worx",
+    "name": "Ideal Worx",
+    "delivered": "Four logo directions, each in two colourways",
+    "lede": "Four directions for one brand, each in two colourways.",
+    "idea": "Four directions for one name: a camera lens, an IX monogram, an eye and an X breaking into pixels. All four sit over the same wide, squared wordmark, so they can be compared on the symbol alone, and each is shown in two colourways.",
+    "phases": [
+      "The lens is built from circles: an outer ring, an inner ring and the aperture, set inside a rounded camera body. One ring breaks at the bottom right and runs off like a track leaving the dial.",
+      "In vector the rings share one stroke width and the body’s corners follow their curve. The lens is cut into charcoal and grey, so it reads as glass and metal against the flat blue of the body.",
+      "Sky blue and charcoal for this version, a full spectrum for its pair. The other three directions are below, each with its second colourway."
+    ]
+  },
+  {
+    "slug": "origami-bird",
+    "work": "origami-bird",
+    "name": "Origami Bird",
+    "client": false,
+    "delivered": "Logo mark",
+    "lede": "A bird folded from flat planes of colour.",
+    "idea": "A bird in flight, made the way paper is folded: every part is a flat facet with straight edges, and the colours do the work of light and shadow.",
+    "phases": [
+      "The sketches start from the silhouette of a bird in flight, then cut it into triangles, as if the shape had to be folded from one sheet. Every cut is a straight line, and the facets keep small gaps between them.",
+      "In vector each facet is its own shape with sharp corners. The white gaps between them are kept even, so the bird reads as separate folds rather than one outline.",
+      "Flat colour only: blue and red for the wings, green for the body, red and navy for the head and tail. Without shading, the change of colour from fold to fold is what gives the bird its depth."
+    ]
+  },
+  {
+    "slug": "freight-concepts",
+    "work": "freight-marks",
+    "name": "Freight Concepts",
+    "client": false,
+    "delivered": "Three logo concepts",
+    "lede": "Three marks for a freight business, each carrying the same striped load.",
+    "idea": "Three ways to say freight: a truck, a map pin at the end of the road, and a flatbed. Each carries the same three stripes of red, green and blue, so whichever is chosen, the load stays the signature.",
+    "phases": [
+      "The sketches work from a cab truck seen from its front corner: the cab, the wheels, and the cargo behind it split into three bands that run back like a moving load.",
+      "In vector the cab is one navy shape, with the windows, lights and grille cut out of it in white. The bands are flat strips with angled ends.",
+      "Navy for the truck; red, green and blue for the load. The pin and the flatbed below reuse the same stripes and the same navy."
+    ]
+  },
+  {
+    "slug": "jl-brand-family",
+    "work": "jl-brands",
+    "name": "JL Brand Family",
+    "client": "JL",
+    "delivered": "Six marks for five businesses",
+    "lede": "One JL monogram for five businesses, each crowned with its own sign.",
+    "idea": "The J and the L stand back to back in gold, curling outward at their feet, and what stands on top of them changes with the business: a key for apartments, a sprout for Luntiang Hardin, a hammer for construction supplies, a steering wheel for transport and a rooster for Peruvian gamefowl.",
+    "phases": [
+      "The sketches fix the monogram first: a J and an L mirrored around one centre line, their tops meeting so that a symbol can stand on them. For Apartments the symbol is an upright key.",
+      "In vector the letters are drawn as one rounded band with a gold gradient, light on the curve and darker underneath. The key is flat black, so the symbol reads first and the monogram holds it up.",
+      "Gold and black, with the business name in a squared, spaced type underneath. The same monogram and type carry over to every member of the family below."
+    ]
+  },
+  {
+    "slug": "dragon-gaming",
+    "work": "dragon-gaming",
+    "name": "Dragon Gaming",
+    "client": false,
+    "delivered": "Mascot logo",
+    "lede": "An e-sports mascot: a dragon’s head in a shield, over the word GAMING.",
+    "idea": "An e-sports mark has to work at the size of an avatar and on a jersey. The dragon is drawn side-on with its jaws open, set inside a shield, and the whole badge is wrapped in one thick cyan outline so it holds together on any background.",
+    "phases": [
+      "The sketches start from the shield and the dragon’s profile: a long snout, a crest of spikes and an open mouth, all fitted inside the shield with the lettering across its foot.",
+      "In vector the dragon is cut into a few dark greys, with cyan for the eye and the ridges along the neck. The letters are heavy, sharp-cornered shapes that lock together under the head.",
+      "Navy ground, cyan outline, greys and white for the dragon and the type, and one red accent for the tongue. The cyan is what carries at small sizes."
+    ]
+  },
+  {
+    "slug": "ro-tubig",
+    "work": "ro-tubig",
+    "name": "RO TUBIG",
+    "delivered": "Three seals and a gear emblem",
+    "lede": "Seals for RO TUBIG, Towards Unity and Betterment in Government.",
+    "idea": "Tubig is the Filipino word for water, and here it also spells Towards Unity and Betterment in Government. The first seal shows people as petals: coloured figures rising together from a blue wave, around the circle that holds the name.",
+    "phases": [
+      "The sketches set a circle for the name, then grow the figures around it like petals, each a teardrop body with a round head, rising from a wave that sweeps underneath.",
+      "In vector each figure is a flat shape in its own colour, and the line of text curves along the foot of the wave so the seal reads as one round form.",
+      "Blue, green, teal, yellow and orange for the figures, navy and gold for the name. The other takes below keep the same ring and type: figures in a circle, a wave mark, and the wave set in a gear."
+    ]
+  },
+  {
+    "slug": "move-mwss-ro",
+    "work": "move-mwss-ro",
+    "name": "MOVE MWSS RO Chapter",
+    "delivered": "A seal in two colourways",
+    "lede": "A seal for MOVE, Men Opposed to Violence Against Women Everywhere.",
+    "idea": "The seal is built on the symbols for male and female: the arrow at the top right and the cross at the bottom left belong to one ring. Inside it an open hand says stop, with a wave mark in its palm.",
+    "phases": [
+      "The sketches start from the ring: the arrow of one symbol and the cross of the other on a single circle, with room inside for the name to run around the edge.",
+      "In vector the name is set around the circle in heavy capitals, small peace signs mark where the lines begin and end, and the hand is drawn in white over the centre.",
+      "Deep purple for the ring, warm orange for the centre. The second colourway swaps the orange for a full spectrum."
+    ]
+  },
+  {
+    "slug": "eagle-emblem",
+    "work": "eagle-emblem",
+    "name": "Eagle Emblem",
+    "client": false,
+    "delivered": "Emblem",
+    "lede": "An eagle spreads its wings over a gold shield, in a ring of blue and red set with stars.",
+    "idea": "An emblem in the heraldic manner: an eagle with its wings raised, holding a plain gold shield, inside a gold ring. The ring is blue on one side and red on the other, with a row of stars around its edge.",
+    "phases": [
+      "The sketches start from the ring and the shield, both on the centre line, then raise the wings above them so the eagle’s outline breaks the circle.",
+      "In vector each feather is its own shape in two browns, the shield and the ring get a gold gradient, and the talons grip the shield’s lower edge.",
+      "Brown and gold for the bird and the shield, blue and red for the ring. The stars are small and evenly spaced, so they read as a border rather than a pattern."
+    ]
+  },
+  {
+    "slug": "team-pusit",
+    "work": "team-pusit",
+    "name": "Team Pusit",
+    "delivered": "Team logo",
+    "lede": "A squid, pusit in Filipino, rising between two prongs over the team’s name.",
+    "idea": "The squid is drawn head up, its tentacles curling out to both sides, between two pink prongs that frame it like a crown. Underneath, the name sits on a black cloud, like the squid’s own ink.",
+    "phases": [
+      "The sketches find the squid’s pose: the mantle pointing up, the eyes low and fierce, and the tentacles curling the same way on both sides so the mark sits like a badge.",
+      "In vector the squid gets two pinks, a bright one for the body and a deep one for the shadows, with a black outline around everything so it holds on any colour.",
+      "Pink, deep magenta and black, with the name in white on the ink. TEAM is set small over the start of PUSIT, whose U is filled pink."
+    ]
+  },
+  {
+    "slug": "high-noon-studios",
+    "work": "high-noon-studios",
+    "name": "High Noon Studios",
+    "lede": "A cowboy hat tipped over the name, on desert orange.",
+    "idea": "High noon is the hour of the showdown in a Western, so the mark goes straight to the cowboy hat. It sits at an angle on the left, and the line of its brim carries on under the name.",
+    "phases": [
+      "The sketches work on the hat at an angle: the crown pinched, the brim curling up at the sides, and the long line of the brim running on beneath the lettering.",
+      "In vector the hat is shaded in flat bands of tan and brown, each with a hard edge, and outlined in black like a cartoon.",
+      "Tan and brown on orange, the name in a heavy slab serif, with STUDIOS set small beneath it."
+    ]
+  },
+  {
+    "slug": "xeno",
+    "work": "xeno",
+    "name": "XENO",
+    "lede": "A sharp X in teal, over the name in squared letters.",
+    "idea": "Xeno means foreign, from elsewhere. The X is drawn as one sweeping shape with a single thin cut through it, like two blades caught as they pass, and the name underneath is set in squared letters with an E made of three bars.",
+    "phases": [
+      "The sketches look for an X that is not two crossed strokes: one wide shape pinched at the waist, with curved notches cut into its ends and a single diagonal line splitting it.",
+      "In vector the curves are kept long and tense, and the cut is a hairline of the background, so the X reads as two pieces of one surface.",
+      "Teal on black, a little darker towards the edges. The wordmark is small and white, so the symbol does the talking."
+    ]
+  }
+]

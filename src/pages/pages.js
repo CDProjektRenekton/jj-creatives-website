@@ -14,11 +14,12 @@ const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v1
 import { steps, faqs } from '../data/process.js';
 import { testimonials } from '../data/testimonials.js';
 import { ctaBand } from './shared.js';
+import { pages } from '../data/pages.js';
 
 /* ------------------------------------------------------------------ Process */
 export function processPage() {
   const body = `
-${titleCard({ backdrop: 'process', crumb: 'Process', title: 'From first call|to final files', lede: 'Six stages, the same for a single logo or a full launch film. You always know what happens next and what it costs.' })}
+${titleCard({ backdrop: 'process', crumb: 'Process', title: pages.process.heading, lede: pages.process.lede })}
 <section class="strip-scene" data-scene="strip" data-still="0" style="--length: 420">
   <div class="frame">
     <h2 class="sr-only">The six stages</h2>
@@ -38,17 +39,17 @@ ${titleCard({ backdrop: 'process', crumb: 'Process', title: 'From first call|to 
 </section>
 <section class="faq" data-scene="faq" data-flow>
   <div class="frame wrap narrow">
-    <h2 class="display-2">Questions before you start</h2>
+    <h2 class="display-2">${pages.process.faqTitle}</h2>
     <div class="faq-list">
       ${faqs.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}
     </div>
   </div>
 </section>
-${ctaBand('Ready for step one?', 'The discovery call is free. Tell me what you are making and when you need it.')}`;
+${ctaBand(pages.process.ctaTitle, pages.process.ctaText)}`;
   return page({
     path: '/process/',
-    title: 'Process',
-    description: 'How a JJ Creatives project moves: discovery, moodboard and sketches, design and production, two rounds of revisions, final handoff and support.',
+    title: pages.process.title,
+    description: pages.process.description,
     body,
     script: 'process',
     bodyClass: 'page-process',
@@ -59,7 +60,7 @@ ${ctaBand('Ready for step one?', 'The discovery call is free. Tell me what you a
 /* ------------------------------------------------------------------ Pricing */
 export function pricingPage() {
   const body = `
-${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: 'Clear prices,|fixed quotes', lede: 'Three packages for the most common jobs, starting rates for every service, and a planner to estimate your own mix. Every quote is fixed before work begins.' })}
+${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: pages.pricing.heading, lede: pages.pricing.lede })}
 <section class="packages" data-scene="packages" data-flow>
   <div class="frame wrap">
     <h2 class="sr-only">Packages</h2>
@@ -78,8 +79,8 @@ ${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: 'Clear prices,|fixed
 <section class="planner" id="rates" data-scene="planner" data-flow>
   <div class="frame wrap">
     <div class="planner-head">
-      <h2 class="display-2">Starting rates</h2>
-      <p>Tick what you need and set how many, to see a starting estimate. Final prices depend on length, detail and deadline; you will get an exact quote.</p>
+      <h2 class="display-2">${pages.pricing.ratesTitle}</h2>
+      <p>${pages.pricing.ratesText}</p>
     </div>
     <form class="planner-form" data-planner>
       <fieldset>
@@ -123,18 +124,18 @@ ${titleCard({ backdrop: 'pricing', crumb: 'Pricing', title: 'Clear prices,|fixed
 </section>
 <section class="budget" data-scene="budget" data-flow>
   <div class="frame wrap">
-    <h2 class="display-2">How budgets work</h2>
+    <h2 class="display-2">${pages.pricing.budgetTitle}</h2>
     <dl class="budget-list">
       ${budgetNotes.map((b) => `<div><dt>${b.title}</dt><dd>${b.text}</dd></div>`).join('')}
     </dl>
   </div>
 </section>
-${ctaBand('Have a budget in mind?', 'Tell me the range and the goal. You will get the strongest option that fits it.')}
+${ctaBand(pages.pricing.ctaTitle, pages.pricing.ctaText)}
 ${rateData()}`;
   return page({
     path: '/pricing/',
-    title: 'Pricing & Packages',
-    description: 'JJ Creatives packages and starting rates in Philippine pesos for logo creation, animation, vector art, photo work, video editing, drone and 3D, plus how budgets and revisions work.',
+    title: pages.pricing.title,
+    description: pages.pricing.description,
     body,
     script: 'pricing',
     bodyClass: 'page-pricing',
@@ -150,15 +151,15 @@ export function testimonialsPage() {
     <figcaption><b>${esc(t.name)}</b><span>${esc(t.role)}</span></figcaption>
   </figure>`;
   const body = `
-${titleCard({ backdrop: 'testimonials', crumb: 'Testimonials', title: 'In their|words', lede: 'What clients say after the files are delivered.' })}
+${titleCard({ backdrop: 'testimonials', crumb: 'Testimonials', title: pages.testimonials.heading, lede: pages.testimonials.lede })}
 <section class="voices" data-scene="voices" data-flow>
   <div class="frame wrap">
     ${testimonials.some((t) => t.sample) ? '<p class="note">Reviews marked “Sample review” show how client feedback will appear here. They are placeholders, not real clients.</p>' : ''}
     ${lead ? quote(lead, 'quote-lead') : ''}
     <div class="quote-grid">${rest.map((t) => quote(t)).join('')}</div>
     <div class="review-ask">
-      <h2>Worked with JJ Creatives?</h2>
-      <p>A few honest lines help the next client decide. Mention the service and what changed for you.</p>
+      <h2>${pages.testimonials.askTitle}</h2>
+      <p>${pages.testimonials.askText}</p>
       <a class="btn btn-ghost" href="mailto:${site.email}?subject=${encodeURIComponent('A review for JJ Creatives')}">Send a review</a>
     </div>
   </div>
@@ -166,8 +167,8 @@ ${titleCard({ backdrop: 'testimonials', crumb: 'Testimonials', title: 'In their|
 ${ctaBand()}`;
   return page({
     path: '/testimonials/',
-    title: 'Testimonials',
-    description: 'Client reviews and feedback for JJ Creatives logo, motion, video, photo, drone and 3D work.',
+    title: pages.testimonials.title,
+    description: pages.testimonials.description,
     body,
     script: 'basic',
     bodyClass: 'page-voices',
@@ -176,43 +177,36 @@ ${ctaBand()}`;
 
 /* ------------------------------------------------------------------ About */
 export function aboutPage() {
-  // ⚠️ Toolkit: confirm the software and gear actually used.
-  const toolkit = [
-    ['Design', 'Adobe Illustrator, Adobe Photoshop'],
-    ['Motion', 'Adobe After Effects'],
-    ['Edit and colour', 'Adobe Premiere Pro, DaVinci Resolve'],
-    ['3D', 'Blender'],
-    ['Aerial', 'Camera drone, flown to local rules'],
-  ];
+  // ⚠️ Toolkit (pages.json → about.toolkit): confirm the software and gear actually used.
+  const T = pages.about;
   const groups = [...new Set(services.map((s) => s.group))];
   const body = `
-${titleCard({ backdrop: 'about', crumb: 'About', title: 'One studio,|nine crafts', lede: `JJ Creatives is the creative studio of ${site.owner}, based in the ${site.country}. It takes a brand from its first mark to the film that shows it off.` })}
+${titleCard({ backdrop: 'about', crumb: 'About', title: T.heading, lede: T.lede })}
 <section class="about-intro" data-scene="intro" data-flow>
   <div class="frame wrap">
     <div class="about-cols">
       <div class="about-mark">${monogram({ id: 'aboutg' })}</div>
       <div class="about-text">
-        <h2 class="display-2">The work, end to end</h2>
-        <p>Most businesses collect their visuals from different people: a logo from one, a video from another, photos fixed by a friend. The pieces never quite match. JJ Creatives exists so one studio can carry a brand across every format — the logo, its animation, the cartoon on the menu, the retouched product photos, the edited video and the aerial shot that opens it.</p>
-        <p>When one studio makes each piece, the gold in the logo is the gold in the video’s titles, and the mascot on the sticker moves the same way on screen.</p>
+        <h2 class="display-2">${T.introTitle}</h2>
+        ${T.intro.map((p) => `<p>${p}</p>`).join('\n        ')}
       </div>
     </div>
   </div>
 </section>
 <section class="statement statement-about" data-scene="philosophy" data-still="1" style="--length: 190">
   <div class="frame wrap">
-    <p class="statement-text" data-readfill>Design for the smallest screen first. Cut on the beat, not on the clock. Fix the light before the colour. Deliver files people can actually use.</p>
+    <p class="statement-text" data-readfill>${T.statement}</p>
   </div>
 </section>
 <section class="about-skills" data-scene="skills" data-flow>
   <div class="frame wrap">
-    <h2 class="display-2">Skills</h2>
+    <h2 class="display-2">${T.skillsTitle}</h2>
     <div class="skill-groups">
       ${groups.map((g) => `<div class="skill-group"><h3>${g}</h3><ul>${services.filter((s) => s.group === g).map((s) => `<li><a href="/services/#${s.slug}">${s.title}</a></li>`).join('')}</ul></div>`).join('')}
     </div>
-    <h2 class="display-2 mt">Toolkit</h2>
-    <dl class="toolkit">${toolkit.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <h2 class="display-2 mt">What you can check</h2>
+    <h2 class="display-2 mt">${T.toolkitTitle}</h2>
+    <dl class="toolkit">${T.toolkit.map((t) => `<div><dt>${t.area}</dt><dd>${t.tools}</dd></div>`).join('')}</dl>
+    <h2 class="display-2 mt">${T.checkTitle}</h2>
     <ul class="proof-list">
       <li><a href="/case-studies/">Case studies</a> with the brief, process and deliverables behind each project.</li>
       <li><a href="/process/">A written process</a> with two included revision rounds and fixed quotes.</li>
@@ -224,8 +218,8 @@ ${titleCard({ backdrop: 'about', crumb: 'About', title: 'One studio,|nine crafts
 ${ctaBand()}`;
   return page({
     path: '/about/',
-    title: 'About',
-    description: `About JJ Creatives, the creative studio of ${site.owner} in the ${site.country}: philosophy, skills, toolkit and how to work together.`,
+    title: T.title,
+    description: T.description,
     body,
     script: 'basic',
     bodyClass: 'page-about',
@@ -236,7 +230,7 @@ ${ctaBand()}`;
 export function contactPage() {
   const budgets = [['Under ₱5,000', 5000], ['₱5,000 – ₱15,000', 15000], ['₱15,000 – ₱30,000', 30000], ['₱30,000 – ₱60,000', 60000], ['Over ₱60,000', Infinity], ['Not sure yet']];
   const body = `
-${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', lede: 'Tell me what you are making. You will get a reply with questions, a plan and a fixed quote.' })}
+${titleCard({ backdrop: 'contact', crumb: 'Contact', title: pages.contact.heading, lede: pages.contact.lede })}
 <section class="contact" data-scene="contact" data-flow>
   <div class="frame wrap">
     <div class="contact-grid">
@@ -254,7 +248,7 @@ ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', l
           <select id="f-service" name="service">
             <option value="">Choose one</option>
             ${services.map((s) => `<option value="${s.slug}">${s.title}</option>`).join('')}
-            <option value="package-mark">Package: Mark</option><option value="package-signature">Package: Signature</option><option value="package-feature">Package: Feature</option>
+            ${packages.map((p) => `<option value="package-${p.name.toLowerCase()}">Package: ${p.name}</option>`).join('')}
             <option value="other">Something else / several</option>
           </select>
         </div>
@@ -265,7 +259,13 @@ ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', l
         <div class="field field-wide"><label for="f-msg">About the project</label><textarea id="f-msg" name="message" rows="6" required placeholder="What it is, where it will be used, anything you already have."></textarea></div>
         <div class="field-wide form-foot">
           <button class="btn btn-gold" type="submit">Send inquiry</button>
-          <p class="form-hint">Sending opens your email app with the message written out, addressed to ${site.email}.</p>
+          <p class="form-hint" data-hint>${pages.contact.formHint}</p>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="form-result field-wide" data-sent hidden tabindex="-1">
+          <h2>${pages.contact.sentTitle}</h2>
+          <p>${pages.contact.sentText}</p>
+          <div class="actions"><a class="link-arrow" href="${contact.viberHref}">Message on Viber</a><a class="link-arrow" href="/work/">See the work</a></div>
         </div>
         <div class="form-result field-wide" data-result hidden tabindex="-1">
           <h2>Your message is ready</h2>
@@ -285,7 +285,7 @@ ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', l
           <h2>Where and when</h2>
           <p>${site.country}<br>${site.tzLabel}</p>
           <p class="clock">It is <time data-clock>—</time> in Manila now.</p>
-          <p>Design, animation, editing, enhancement and 3D are done remotely for clients anywhere. Drone shoots are planned on site.</p>
+          <p>${pages.contact.remote}</p>
         </div>
         ${site.socials.filter((s) => s.url).length ? `<div class="contact-block"><h2>Elsewhere</h2>${site.socials.filter((s) => s.url).map((s) => `<a class="link-arrow" href="${esc(s.url)}" rel="me noopener">${esc(s.label)}</a>`).join('')}</div>` : ''}
       </aside>
@@ -295,8 +295,8 @@ ${titleCard({ backdrop: 'contact', crumb: 'Contact', title: 'Start a|project', l
 ${rateData()}`;
   return page({
     path: '/contact/',
-    title: 'Contact',
-    description: `Start a project with JJ Creatives. Email ${site.email}, call or Viber ${site.phone}. Based in the ${site.country}, ${site.tzLabel}.`,
+    title: pages.contact.title,
+    description: pages.contact.description,
     body,
     script: 'contact',
     bodyClass: 'page-contact',
@@ -310,8 +310,8 @@ export function notFoundPage() {
   <div class="frame">
     <div class="title-copy">
       <p class="nf-code">404</p>
-      <h1 class="display" data-slit>${lines('This scene|was cut')}</h1>
-      <p class="lede">The page you were looking for is not in the final edit.</p>
+      <h1 class="display" data-slit>${lines(pages.notFound.heading)}</h1>
+      <p class="lede">${pages.notFound.lede}</p>
       <div class="actions"><a class="btn btn-gold" href="/">Back to the start</a><a class="link-arrow" href="/work/">See the work</a></div>
     </div>
   </div>

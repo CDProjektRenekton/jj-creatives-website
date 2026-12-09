@@ -1,5 +1,6 @@
 import { page, titleCard, esc } from '../layout.js';
 import { site } from '../data/site.js';
+import { pages } from '../data/pages.js';
 import { posts } from '../data/posts.js';
 import { resources } from '../data/resources.js';
 import { ctaBand, fmtDate } from './shared.js';
@@ -7,7 +8,7 @@ import { ctaBand, fmtDate } from './shared.js';
 /* ------------------------------------------------------------------ Journal */
 export function journalPage() {
   const body = `
-${titleCard({ backdrop: 'journal', crumb: 'Journal', title: 'Notes from|the edit', lede: 'Design breakdowns, guides and behind-the-scenes notes on logos, motion, photos, video and drones.' })}
+${titleCard({ backdrop: 'journal', crumb: 'Journal', title: pages.journal.heading, lede: pages.journal.lede })}
 <section class="journal" data-scene="journal" data-flow>
   <div class="frame wrap">
     <ol class="journal-list">
@@ -25,8 +26,8 @@ ${titleCard({ backdrop: 'journal', crumb: 'Journal', title: 'Notes from|the edit
 ${ctaBand()}`;
   return page({
     path: '/journal/',
-    title: 'Journal',
-    description: 'The JJ Creatives journal: practical guides and design breakdowns on logo files, logo animation, drone shots and photo enhancement.',
+    title: pages.journal.title,
+    description: pages.journal.description,
     body,
     script: 'basic',
     bodyClass: 'page-journal',
@@ -72,7 +73,7 @@ ${ctaBand()}`;
 /* ------------------------------------------------------------------ Resources */
 export function resourcesPage() {
   const body = `
-${titleCard({ backdrop: 'resources', crumb: 'Resources', title: 'Free tools for|your brand', lede: 'Checklists, cheat sheets and templates to print or save as PDF. No sign-up needed.' })}
+${titleCard({ backdrop: 'resources', crumb: 'Resources', title: pages.resources.heading, lede: pages.resources.lede })}
 <section class="resources" data-scene="resources" data-flow>
   <div class="frame wrap">
     <ul class="res-list">
@@ -86,16 +87,16 @@ ${titleCard({ backdrop: 'resources', crumb: 'Resources', title: 'Free tools for|
       </li>`).join('')}
     </ul>
     <div class="shop-note">
-      <h2>Templates and prints</h2>
-      <p>Need ready-made social post templates, price-list layouts, menus or a printed poster of your logo? They are made to order for your brand. Ask for a quote.</p>
+      <h2>${pages.resources.asideTitle}</h2>
+      <p>${pages.resources.asideText}</p>
       <a class="btn btn-ghost" href="/contact/?service=other">Ask about templates</a>
     </div>
   </div>
 </section>`;
   return page({
     path: '/resources/',
-    title: 'Resources',
-    description: 'Free printable resources from JJ Creatives: a brand starter checklist, a logo file guide and a video brief template.',
+    title: pages.resources.title,
+    description: pages.resources.description,
     body,
     script: 'basic',
     bodyClass: 'page-resources',

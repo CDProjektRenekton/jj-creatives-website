@@ -1,6 +1,7 @@
 import { page, titleCard, esc } from '../layout.js';
 import { projects } from '../data/projects.js';
 import { works } from '../data/portfolio.js';
+import { pages } from '../data/pages.js';
 import { logoCases } from '../data/logo-cases.js';
 import { caseStudies } from '../data/case-studies.js';
 import { MONO, goldGradient } from '../monogram.js';
@@ -54,7 +55,7 @@ export function workPage() {
   const list = ORDER.flatMap((g) => works.filter((w) => w.group === g).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)));
   const chip = (f, label, n) => `<button type="button" class="chip" data-filter="${esc(f)}" aria-pressed="${f === 'all'}">${esc(label)} <span>${n}</span></button>`;
   const body = `
-${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Documentaries, brand films, logo reveals, event films, logos, drawings, 3D and design, for The GUIDON, Rappler, Ateneo, Ondoggo and couples on their wedding day. Press any piece to play it here.' })}
+${titleCard({ backdrop: 'work', crumb: 'Work', title: pages.work.heading, lede: pages.work.lede })}
 <section class="work" data-scene="work" data-flow>
   <div class="frame wrap">
     <div class="filters" role="group" aria-label="Filter the work">
@@ -71,11 +72,11 @@ ${titleCard({ backdrop: 'work', crumb: 'Work', title: 'Selected|work', lede: 'Do
   </div>
 </section>
 ${workData(list.filter((w) => !caseOf(w) || w.media.length > 1))}
-${ctaBand('Want your project on this wall?')}`;
+${ctaBand(pages.work.ctaTitle)}`;
   return page({
     path: '/work/',
-    title: 'Work',
-    description: 'The work of JJ Creatives: documentaries, brand films, logo reveals, wedding and event films, logos, drawings, 3D renders and graphic design. Play any piece on the page.',
+    title: pages.work.title,
+    description: pages.work.description,
     body,
     script: 'work',
     bodyClass: 'page-work',
@@ -84,7 +85,7 @@ ${ctaBand('Want your project on this wall?')}`;
 
 export function caseStudiesPage() {
   const body = `
-${titleCard({ backdrop: 'cases', crumb: 'Case Studies', title: 'How the work|was made', lede: 'How the work was made: each logo replayed from its first sketch to the finished mark, and the studio’s own identity, piece by piece.' })}
+${titleCard({ backdrop: 'cases', crumb: 'Case Studies', title: pages.caseStudies.heading, lede: pages.caseStudies.lede })}
 <section class="cs-index" data-scene="cases" data-flow>
   <div class="frame wrap">
     <ol class="cs-list">
@@ -102,11 +103,11 @@ ${titleCard({ backdrop: 'cases', crumb: 'Case Studies', title: 'How the work|was
     </ol>
   </div>
 </section>
-${ctaBand('Your project could be the next one')}`;
+${ctaBand(pages.caseStudies.ctaTitle)}`;
   return page({
     path: '/case-studies/',
-    title: 'Case Studies',
-    description: 'Deep dives into JJ Creatives projects: the client brief, research, design process, deliverables and results.',
+    title: pages.caseStudies.title,
+    description: pages.caseStudies.description,
     body,
     script: 'basic',
     bodyClass: 'page-cases',

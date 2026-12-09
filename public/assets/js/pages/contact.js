@@ -1,5 +1,6 @@
-// Contact: a plain form that writes the inquiry into an email (no third-party form service), plus Manila time.
-// A quote from the pricing planner (?services=slug:qty,…&rush=1) shows above the form and goes into the email.
+// Contact: the inquiry form, plus Manila time. Inquiries go to /api/inquiry (saved for the admin and emailed to the
+// studio); if that cannot take it, the form writes the inquiry into the visitor's email app instead.
+// A quote from the pricing planner (?services=slug:qty,…&rush=1) shows above the form and goes with the inquiry.
 import { boot, start, titleScene } from '/assets/js/site.js';
 import { peso, rateData, readQuote, quoteQuery, priceQuote, quoteText } from '/assets/js/quote.js';
 
@@ -65,8 +66,34 @@ function setError(field, text) {
   }
 }
 
-form.addEventListener('submit', (e) => {
+const opened = performance.now();
+const hint = form.querySelector('[data-hint]');
+const hintText = hint.textContent;
+const sendBtn = form.querySelector('button[type="submit"]');
+const sent = form.querySelector('[data-sent]');
+
+/** Send the inquiry to the studio's inbox (/api/inquiry). true when it is saved; an error message when the visitor
+ * has something to fix; false when the server cannot take it (then the email app opens instead). */
+async function post(f, service) {
+  try {
+    const res = await fetch('/api/inquiry', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: f.name, email: f.email, phone: f.phone, service: select.value, serviceLabel: service, budget: f.budget, deadline: f.deadline,
+        message: f.message, ref: qs.get('ref') || '', website: f.website, elapsed: Math.round(performance.now() - opened),
+        quote: quote && { lines: quote.lines.map((l) => ({ title: l.title, qty: l.qty, amount: l.amount })), rush: quote.rush, rushFee: quote.rushFee, total: quote.total, deposit: quote.deposit },
+      }),
+    });
+    if (res.ok) return true;
+    if (res.status === 400 || res.status === 429) return (await res.json().catch(() => ({}))).error || false;
+  } catch { /* offline or no server: fall back */ }
+  return false;
+}
+
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (sendBtn.disabled) return;
   const f = Object.fromEntries(new FormData(form));
   const checks = [
     [form.querySelector('#f-name'), !f.name.trim() && 'Please add your name.'],
@@ -90,6 +117,24 @@ form.addEventListener('submit', (e) => {
     ...(quote ? [quoteText(quote, data), ''] : []),
     f.message.trim(),
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Sending…';
+  hint.classList.remove('is-error');
+  hint.textContent = hintText;
+  const done = await post(f, service);
+  sendBtn.disabled = false;
+  sendBtn.textContent = 'Send inquiry';
+  if (done === true) {
+    for (const el of form.querySelectorAll('.field, .form-foot, [data-quote]')) el.hidden = true;
+    sent.hidden = false;
+    ctx?.reel.measure();
+    sent.focus();
+    return;
+  }
+  if (typeof done === 'string') { hint.textContent = done; hint.classList.add('is-error'); return; }
+
+  // the server could not take it: write the message into the visitor's email app, as before
   resultText.textContent = `To: ${EMAIL}\nSubject: ${subject}\n\n${body}`;
   result.hidden = false;
   ctx?.reel.measure();

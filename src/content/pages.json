@@ -1,0 +1,150 @@
+{
+  "cta": {
+    "title": "Have a project in mind?",
+    "text": "Send a few lines about it. You will get a reply with questions, a plan and a fixed quote."
+  },
+  "home": {
+    "title": "Home",
+    "description": "JJ Creatives designs, animates, edits and films: logo creation and animation, vector art, photo enhancement and montage, video editing, drone mastershots and 3D modelling in the Philippines.",
+    "studioLine": "A design studio in the Philippines: logos, motion, film, photo and 3D.",
+    "heading": "From logo sketch|to drone shot.",
+    "lede": "JJ Creatives designs, animates, edits and films. Logos, vector art, photo work, video, 3D and aerial footage, made in one studio in the Philippines.",
+    "railTitle": "The services reel",
+    "railText": "Nine services, from a logo’s first sketch to the view from a drone. Each one plays out in full on the Services page.",
+    "featuredTitle": "Selected work",
+    "featured": [
+      "wps-documentary",
+      "foreword-2025",
+      "ondoggo-commercial",
+      "film-room-reveal",
+      "medieval-dragon"
+    ],
+    "statement": "A logo has to read at the size of a thumbnail. A cut has to land on the beat. A retouched photo has to look the way the day felt. Every job is held to that before it leaves the studio.",
+    "signature": "Jaztin Junio, JJ Creatives",
+    "processTitle": "How a project moves",
+    "journalTitle": "From the journal",
+    "magnetTitle": "Free brand starter checklist",
+    "magnetText": "Twenty-one things to have ready before you launch a page, a signboard or a product. Print it or save it as a PDF.",
+    "closing": "Bring the idea.|Leave with the files."
+  },
+  "services": {
+    "title": "Services",
+    "description": "Logo creation, logo animations, vector creation and animation, photo enhancement, photo montage, video editing, drone mastershots and 3D modelling — each shown in motion.",
+    "heading": "Watch the work|being made",
+    "lede": "Scroll, and each of the nine services performs its own craft: the logo is constructed and then animated, the cartoon is drawn and then moves, the photo is enhanced, the edit is cut, the drone climbs and the model turns.",
+    "sheetTitle": "The service sheet",
+    "ctaTitle": "Not sure which service you need?",
+    "ctaText": "Describe the result you want. Many projects combine two or three crafts — a logo and its animation, a shoot and its edit — and are quoted as one."
+  },
+  "work": {
+    "title": "Work",
+    "description": "The work of JJ Creatives: documentaries, brand films, logo reveals, wedding and event films, logos, drawings, 3D renders and graphic design. Play any piece on the page.",
+    "heading": "Selected|work",
+    "lede": "Documentaries, brand films, logo reveals, event films, logos, drawings, 3D and design, for The GUIDON, Rappler, Ateneo, Ondoggo and couples on their wedding day. Press any piece to play it here.",
+    "ctaTitle": "Want your project on this wall?"
+  },
+  "caseStudies": {
+    "title": "Case Studies",
+    "description": "Deep dives into JJ Creatives projects: the client brief, research, design process, deliverables and results.",
+    "heading": "How the work|was made",
+    "lede": "How the work was made: each logo replayed from its first sketch to the finished mark, and the studio’s own identity, piece by piece.",
+    "ctaTitle": "Your project could be the next one"
+  },
+  "logoCase": {
+    "ctaTitle": "Need a mark like this?",
+    "ctaText": "Send the name and a few lines about the business. You will get questions back, then sketches."
+  },
+  "process": {
+    "title": "Process",
+    "description": "How a JJ Creatives project moves: discovery, moodboard and sketches, design and production, two rounds of revisions, final handoff and support.",
+    "heading": "From first call|to final files",
+    "lede": "Six stages, the same for a single logo or a full launch film. You always know what happens next and what it costs.",
+    "faqTitle": "Questions before you start",
+    "ctaTitle": "Ready for step one?",
+    "ctaText": "The discovery call is free. Tell me what you are making and when you need it."
+  },
+  "pricing": {
+    "title": "Pricing & Packages",
+    "description": "JJ Creatives packages and starting rates in Philippine pesos for logo creation, animation, vector art, photo work, video editing, drone and 3D, plus how budgets and revisions work.",
+    "heading": "Clear prices,|fixed quotes",
+    "lede": "Three packages for the most common jobs, starting rates for every service, and a planner to estimate your own mix. Every quote is fixed before work begins.",
+    "ratesTitle": "Starting rates",
+    "ratesText": "Tick what you need and set how many, to see a starting estimate. Final prices depend on length, detail and deadline; you will get an exact quote.",
+    "budgetTitle": "How budgets work",
+    "ctaTitle": "Have a budget in mind?",
+    "ctaText": "Tell me the range and the goal. You will get the strongest option that fits it."
+  },
+  "testimonials": {
+    "title": "Testimonials",
+    "description": "Client reviews and feedback for JJ Creatives logo, motion, video, photo, drone and 3D work.",
+    "heading": "In their|words",
+    "lede": "What clients say after the files are delivered.",
+    "askTitle": "Worked with JJ Creatives?",
+    "askText": "A few honest lines help the next client decide. Mention the service and what changed for you."
+  },
+  "about": {
+    "title": "About",
+    "description": "About JJ Creatives, the creative studio of {owner} in the {country}: philosophy, skills, toolkit and how to work together.",
+    "heading": "One studio,|nine crafts",
+    "lede": "JJ Creatives is the creative studio of {owner}, based in the {country}. It takes a brand from its first mark to the film that shows it off.",
+    "introTitle": "The work, end to end",
+    "intro": [
+      "Most businesses collect their visuals from different people: a logo from one, a video from another, photos fixed by a friend. The pieces never quite match. JJ Creatives exists so one studio can carry a brand across every format — the logo, its animation, the cartoon on the menu, the retouched product photos, the edited video and the aerial shot that opens it.",
+      "When one studio makes each piece, the gold in the logo is the gold in the video’s titles, and the mascot on the sticker moves the same way on screen."
+    ],
+    "statement": "Design for the smallest screen first. Cut on the beat, not on the clock. Fix the light before the colour. Deliver files people can actually use.",
+    "skillsTitle": "Skills",
+    "toolkitTitle": "Toolkit",
+    "toolkit": [
+      {
+        "area": "Design",
+        "tools": "Adobe Illustrator, Adobe Photoshop"
+      },
+      {
+        "area": "Motion",
+        "tools": "Adobe After Effects"
+      },
+      {
+        "area": "Edit and colour",
+        "tools": "Adobe Premiere Pro, DaVinci Resolve"
+      },
+      {
+        "area": "3D",
+        "tools": "Blender"
+      },
+      {
+        "area": "Aerial",
+        "tools": "Camera drone, flown to local rules"
+      }
+    ],
+    "checkTitle": "What you can check"
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Start a project with JJ Creatives. Email {email}, call or Viber {phone}. Based in the {country}, {tz}.",
+    "heading": "Start a|project",
+    "lede": "Tell me what you are making. You will get a reply with questions, a plan and a fixed quote.",
+    "formHint": "Your inquiry goes straight to the studio. Your details are used only to reply to you.",
+    "sentTitle": "Thank you. Your inquiry is in",
+    "sentText": "You will get a reply by email with questions, a plan and a fixed quote. For anything urgent, message on Viber.",
+    "remote": "Design, animation, editing, enhancement and 3D are done remotely for clients anywhere. Drone shoots are planned on site."
+  },
+  "journal": {
+    "title": "Journal",
+    "description": "The JJ Creatives journal: practical guides and design breakdowns on logo files, logo animation, drone shots and photo enhancement.",
+    "heading": "Notes from|the edit",
+    "lede": "Design breakdowns, guides and behind-the-scenes notes on logos, motion, photos, video and drones."
+  },
+  "resources": {
+    "title": "Resources",
+    "description": "Free printable resources from JJ Creatives: a brand starter checklist, a logo file guide and a video brief template.",
+    "heading": "Free tools for|your brand",
+    "lede": "Checklists, cheat sheets and templates to print or save as PDF. No sign-up needed.",
+    "asideTitle": "Templates and prints",
+    "asideText": "Need ready-made social post templates, price-list layouts, menus or a printed poster of your logo? They are made to order for your brand. Ask for a quote."
+  },
+  "notFound": {
+    "heading": "This scene|was cut",
+    "lede": "The page you were looking for is not in the final edit."
+  }
+}

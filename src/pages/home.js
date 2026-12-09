@@ -7,9 +7,13 @@ import { packages, fmt } from '../data/pricing.js';
 import { steps } from '../data/process.js';
 import { workCover, workData, workHref, workCredit } from './shared.js';
 import { works } from '../data/portfolio.js';
+import { pages } from '../data/pages.js';
 
 export function home() {
-  const featured = ['wps-documentary', 'foreword-2025', 'ondoggo-commercial', 'film-room-reveal', 'medieval-dragon'].map((s) => works.find((w) => w.slug === s));
+  const T = pages.home;
+  // the five pieces chosen in the admin (Page texts → Home), else the works marked featured
+  const chosen = (T.featured || []).map((s) => works.find((w) => w.slug === s)).filter(Boolean);
+  const featured = (chosen.length ? chosen : works.filter((w) => w.featured)).slice(0, 5);
   const [lead, ...rest] = featured;
 
   // the mark as a mask, for the sheen that sweeps across it
@@ -33,7 +37,7 @@ export function home() {
     <canvas class="studio-gl" aria-hidden="true"></canvas>
     <div class="studio-card">
       <p class="studio-brand" data-slit><span class="line"><span>JJ Creatives</span></span></p>
-      <p class="studio-line">A design studio in the Philippines: logos, motion, film, photo and 3D.</p>
+      <p class="studio-line">${T.studioLine}</p>
       <p class="studio-cue"><span class="cue-line" aria-hidden="true"></span><span>Scroll to step inside</span><a href="#hero">Skip the studio</a></p>
     </div>
   </div>
@@ -44,9 +48,9 @@ export function home() {
     ${gate('hero-gate')}
     <div class="hero-mark" data-hero-mark>${monogram({ id: 'herog' })}</div>
     <div class="hero-copy">
-      <h1 class="display hero-title" data-slit>${lines('From logo sketch|to drone shot.')}</h1>
+      <h1 class="display hero-title" data-slit>${lines(T.heading)}</h1>
       <div class="hero-side">
-        <p class="lede">JJ Creatives designs, animates, edits and films. Logos, vector art, photo work, video, 3D and aerial footage, made in one studio in the Philippines.</p>
+        <p class="lede">${T.lede}</p>
         <div class="actions"><a class="btn btn-gold" href="/contact/">Start a project</a><a class="link-arrow" href="/services/">Watch the services reel</a></div>
       </div>
     </div>
@@ -58,8 +62,8 @@ export function home() {
   <div class="frame">
     <div class="rail-ground" aria-hidden="true" data-marquee>LOGO · VECTOR · PHOTO · VIDEO · AERIAL · 3D · </div>
     <div class="rail-head">
-      <h2 class="display-2">The services reel</h2>
-      <p>Nine services, from a logo’s first sketch to the view from a drone. Each one plays out in full on the Services page.</p>
+      <h2 class="display-2">${T.railTitle}</h2>
+      <p>${T.railText}</p>
     </div>
     <ol class="rail-track">
       ${services.map((s, i) => `<li class="rail-card">
@@ -77,7 +81,7 @@ export function home() {
 <section class="featured" data-scene="featured" data-flow>
   <div class="frame wrap">
     <div class="section-head">
-      <h2 class="display-2">Selected work</h2>
+      <h2 class="display-2">${T.featuredTitle}</h2>
       <a class="link-arrow" href="/work/">All work</a>
     </div>
     <div class="feature-grid">
@@ -96,15 +100,15 @@ export function home() {
 
 <section class="statement" data-scene="statement" data-still="1" style="--length: 210">
   <div class="frame wrap">
-    <p class="statement-text" data-readfill>A logo has to read at the size of a thumbnail. A cut has to land on the beat. A retouched photo has to look the way the day felt. Every job is held to that before it leaves the studio.</p>
-    <p class="statement-sign">${monogram({ id: 'signg' })}<span>Jaztin Junio, JJ Creatives</span></p>
+    <p class="statement-text" data-readfill>${T.statement}</p>
+    <p class="statement-sign">${monogram({ id: 'signg' })}<span>${T.signature}</span></p>
   </div>
 </section>
 
 <section class="process-teaser" data-scene="process" data-flow>
   <div class="frame wrap">
     <div class="section-head">
-      <h2 class="display-2">How a project moves</h2>
+      <h2 class="display-2">${T.processTitle}</h2>
       <a class="link-arrow" href="/process/">The full process</a>
     </div>
     <ol class="steps-line">
@@ -116,15 +120,15 @@ export function home() {
 <section class="home-split" data-scene="journal" data-flow>
   <div class="frame wrap">
     <div class="split-a">
-      <h2 class="display-2">From the journal</h2>
+      <h2 class="display-2">${T.journalTitle}</h2>
       <ul class="post-list">
         ${posts.slice(0, 3).map((p) => `<li><a href="/journal/${p.slug}/"><b>${p.title}</b><span>${p.excerpt}</span></a></li>`).join('')}
       </ul>
       <a class="link-arrow" href="/journal/">Read the journal</a>
     </div>
     <aside class="split-b lead-magnet">
-      <h2>Free brand starter checklist</h2>
-      <p>Twenty-one things to have ready before you launch a page, a signboard or a product. Print it or save it as a PDF.</p>
+      <h2>${T.magnetTitle}</h2>
+      <p>${T.magnetText}</p>
       <a class="btn btn-ghost" href="/resources/brand-starter-checklist/">Open the checklist</a>
     </aside>
   </div>
@@ -133,15 +137,15 @@ export function home() {
 <section class="price-card" data-scene="price" data-hold style="--length: 130">
   <div class="frame wrap">
     <p class="price-from">Packages from <b>${fmt(packages[0].from)}</b></p>
-    <h2 class="display">${lines('Bring the idea.|Leave with the files.')}</h2>
+    <h2 class="display">${lines(T.closing)}</h2>
     <div class="actions"><a class="btn btn-gold" href="/contact/">Start a project</a><a class="link-arrow" href="/pricing/">See pricing</a></div>
   </div>
 </section>`;
 
   return page({
     path: '/',
-    title: 'Home',
-    description: 'JJ Creatives designs, animates, edits and films: logo creation and animation, vector art, photo enhancement and montage, video editing, drone mastershots and 3D modelling in the Philippines.',
+    title: T.title,
+    description: T.description,
     body,
     before: splash,
     script: 'home',

@@ -1,5 +1,6 @@
 import { page, titleCard, esc, lines } from '../layout.js';
 import { site } from '../data/site.js';
+import { pages } from '../data/pages.js';
 import { services } from '../data/services.js';
 import { rates, fmt } from '../data/pricing.js';
 import { crafts, logoKeys } from '../crafts.js';
@@ -44,12 +45,13 @@ function serviceScene(s, i) {
 }
 
 export function servicesPage() {
+  const T = pages.services;
   const jump = `<nav class="jump" aria-label="Jump to a service"><ol>${services.map((s) => `<li><a href="#${s.slug}">${s.title}</a></li>`).join('')}</ol></nav>`;
   const body = `
 ${titleCard({
   crumb: 'Services',
-  title: 'Watch the work|being made',
-  lede: 'Scroll, and each of the nine services performs its own craft: the logo is constructed and then animated, the cartoon is drawn and then moves, the photo is enhanced, the edit is cut, the drone climbs and the model turns.',
+  title: T.heading,
+  lede: T.lede,
   extra: jump,
   cls: 'services-title',
   length: 215,
@@ -58,7 +60,7 @@ ${services.map(serviceScene).join('')}
 
 <section class="sheet" id="service-sheet" data-scene="sheet" data-flow>
   <div class="frame wrap">
-    <h2 class="display-2">The service sheet</h2>
+    <h2 class="display-2">${T.sheetTitle}</h2>
     <p class="sheet-intro">Everything on the reel, in one list: who each service is for, what you receive and where prices start. Every quote is fixed before work begins.</p>
     <div class="sheet-list">
       ${services.map((s) => `<article class="sheet-item" id="sheet-${s.slug}">
@@ -74,7 +76,7 @@ ${services.map(serviceScene).join('')}
     </div>
   </div>
 </section>
-${ctaBand('Not sure which service you need?', `Describe the result you want. Many projects combine two or three crafts — a logo and its animation, a shoot and its edit — and are quoted as one.`)}`;
+${ctaBand(T.ctaTitle, T.ctaText)}`;
 
   const ld = {
     '@context': 'https://schema.org',
@@ -95,8 +97,8 @@ ${ctaBand('Not sure which service you need?', `Describe the result you want. Man
 
   return page({
     path: '/services/',
-    title: 'Services',
-    description: 'Logo creation, logo animations, vector creation and animation, photo enhancement, photo montage, video editing, drone mastershots and 3D modelling — each shown in motion.',
+    title: T.title,
+    description: T.description,
     body,
     script: 'services',
     bodyClass: 'page-services',

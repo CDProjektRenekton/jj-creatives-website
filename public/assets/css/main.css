@@ -691,6 +691,8 @@ html:not(.js) :is(.planner-label, .planner-sum, .planner-lines, .rush) { display
 .field .err { color: #f0a08f; font-size: .85rem; }
 .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
 .form-hint { color: var(--dim); font-size: .86rem; max-width: 42ch; }
+.form-hint.is-error { color: #ef7d6b; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 /* the planner's quote, carried over from Pricing */
 .quote-card { display: grid; gap: .9rem; padding: clamp(1.2rem, 2.4vw, 1.8rem); background: var(--ink-2); border: 1px solid rgb(233 201 118 / .3); box-shadow: var(--spec); }
 .quote-card[hidden] { display: none; }

@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import { page, esc } from '../layout.js';
 import { ctaBand, workData } from './shared.js';
 import { works } from '../data/portfolio.js';
-import shapes from '../data/portfolio-media.json' with { type: 'json' };
+import { pages } from '../data/pages.js';
+import shapes from '../content/work-media.json' with { type: 'json' };
 import { wmPattern } from '../../public/assets/js/watermark.js';
 
 const PHASES = ['Sketch', 'Illustration', 'Final'];
@@ -194,7 +195,7 @@ export function logoCasePage(c, all) {
     <a class="cs-next" href="/case-studies/${next.slug}/"><span>Next case study</span><b>${esc(next.title)}</b></a>
   </div>
 </article>
-${ctaBand('Need a mark like this?', 'Send the name and a few lines about the business. You will get questions back, then sketches.')}`;
+${ctaBand(pages.logoCase.ctaTitle, pages.logoCase.ctaText)}`;
   return page({
     path: `/case-studies/${c.slug}/`,
     title: `${c.name} Logo — Case Study`,

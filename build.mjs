@@ -15,6 +15,7 @@ import { logoCases } from './src/data/logo-cases.js';
 import { logoCasePage } from './src/pages/logo-case.js';
 import { processPage, pricingPage, testimonialsPage, aboutPage, contactPage, notFoundPage } from './src/pages/pages.js';
 import { journalPage, postPage, resourcesPage, resourcePage } from './src/pages/content.js';
+import { adminPage } from './src/pages/admin.js';
 
 const OUT = 'dist';
 const started = Date.now();
@@ -51,6 +52,9 @@ for (const [path, render] of routes) {
   await emit(path === '/' ? 'index.html' : join(path, 'index.html'), render());
 }
 await emit('404.html', notFoundPage());
+await emit('admin/index.html', adminPage());   // not a route: kept out of the sitemap
+// which commit this build is, so the admin can tell when a save is live
+await emit('build.json', JSON.stringify({ commit: process.env.VERCEL_GIT_COMMIT_SHA || null, builtAt: new Date().toISOString() }));
 await emit('favicon.svg', monogramFile({ bg: '#0b0a08', pad: 120 }));
 
 const today = new Date().toISOString().slice(0, 10);
@@ -59,7 +63,7 @@ await emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${routes.map(([p]) => `  <url><loc>${site.url}${p}</loc><lastmod>${today}</lastmod><priority>${p === '/' ? '1.0' : p.split('/').length > 3 ? '0.6' : '0.8'}</priority></url>`).join('\n')}
 </urlset>
 `);
-await emit('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+await emit('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${site.url}/sitemap.xml\n`);
 
 // Version every asset URL with a hash of this build's assets. Assets are cached for a week (vercel.json), so without
 // this a returning visitor would keep the old scripts and images; with it, any change gives every link a new URL.
